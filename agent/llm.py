@@ -152,6 +152,15 @@ class AnthropicBackend:
         d = self._call(COMPARE_SYSTEM, prompt, COMPARE_SCHEMA)
         return Comparison(bool(d["compatible"]), d["description"], d.get("claims", []), self.name)
 
+    def _user_conflict(self, source, user_answer, user_sig, sentence, doc_sig, why):
+        return Comparison(
+            False,
+            f"Your answer conflicts with {source} — {why}.",
+            [{"source": "user", "quote": user_answer, "value": json.dumps(user_sig)},
+             {"source": source, "quote": sentence, "value": json.dumps(doc_sig)}],
+            self.name,
+        )
+
     def compare_user(self, card: dict, user_answer: str, hits) -> Comparison:
         prompt = (
             f"Question (id {card['question_id']}):\n{card['question']}\n\n"
@@ -187,10 +196,13 @@ AXES = {
         (r"\bsingle (cloud )?region\b|\bdoes not (currently )?operate a multi-?region\b|\bdoes not maintain backups in a second\b|\brecovery approach is zonal\b", "single_region"),
         (r"\bmulti-?region\b|\bmultiple regions\b|\balternate (aws )?region\b|\bsecond geographic region\b|\bcross-?region\b", "multi_region"),
     ],
-    "finding_status": [
-        (r"\bnot (yet )?remediated\b|\bremain(s)? open\b|\bunremediated\b|\boutstanding\b|\|\s*open\b|\bstatus:? open\b", "open"),
-        (r"\bremediated\b|\bclosed\b|\bresolved\b|\bfixed\b|\bno exceptions noted\b", "closed"),
-    ],
+    # REMOVED: a "finding_status" open/closed axis. On the real corpus it fired
+    # only false positives (Q38/Q65/Q66) because it cannot tell a policy
+    # describing a remediation *process* ("weaknesses are remediated under the
+    # Vulnerability and Patch Management Policy") from a *status claim* about
+    # actual findings. Detecting the genuine VAPT-open-vs-SOC2-clean conflict
+    # needs the findings table parsed as rows with a status column, not regex
+    # over prose. Left out rather than shipped crying wolf in a live demo.
     "password_rotation": [
         (r"\bdoes not force (scheduled|periodic)\b|\bno (forced|periodic) (password )?rotation\b|\bpasswords are changed only on\b|\blength is prioriti(s|z)ed over\b", "no_rotation"),
         (r"\b(password )?complexity (requirements?|standards?) (are )?(enforced|implemented)\b|\bforced (periodic )?rotation is required\b|\bmust be changed every\b", "complexity_enforced"),
@@ -203,8 +215,19 @@ AXES = {
 # reported as a conflict on Q59 — a question about ACCESS REVIEW CADENCE.
 AXIS_APPLIES = {
     "geo_redundancy": r"disaster|recovery|backup|continuity|resilience|region|bc/dr|failover",
-    "finding_status": r"remediat|finding|penetration|pen test|vulnerabilit|patch|scan|audit",
     "password_rotation": r"password|authenticat|credential|nist|secret|login|logon",
+}
+
+
+# Extra query vocabulary per axis. Retrieval is driven by the question's own
+# words, so the OPPOSING pole often sits in a chunk the question never reaches:
+# Q61 ("are the external authenticators NIST compliant?") retrieved the password
+# policy but not the SOC 2 control that contradicts it, because the card has no
+# reason to carry the word "password". If an axis applies, we also retrieve for
+# the axis's own vocabulary so both poles get a chance to surface.
+AXIS_PROBES = {
+    "geo_redundancy": "multi-region single region backup failover cross-region availability zone",
+    "password_rotation": "password complexity rotation NIST 800-63B credential composition",
 }
 
 
@@ -282,20 +305,27 @@ def signals(text: str, allowed_axes: Optional[set] = None) -> dict:
     return out
 
 
-def contradiction(a: dict, b: dict) -> Optional[str]:
-    """Return a human description if signals a and b contradict, else None."""
+def contradiction(a: dict, b: dict):
+    """Return (description, kind) if signals a and b contradict, else (None, None).
+
+    `kind` is "axis", "cadence" or "number". Callers treat these differently: an
+    axis match already proves both sentences discuss the same specific thing
+    (geo redundancy, password rotation), because the axis regexes demand that
+    vocabulary on both sides. A shared cadence word proves nothing of the kind.
+    """
     for axis, pole_a in a.get("axes", {}).items():
         pole_b = b.get("axes", {}).get(axis)
         if pole_b and pole_b != pole_a:
-            return f"{axis.replace('_', ' ')}: one source indicates '{pole_a}', the other '{pole_b}'"
+            return (f"{axis.replace('_', ' ')}: one source indicates '{pole_a}', "
+                    f"the other '{pole_b}'"), "axis"
     ca, cb = set(a.get("cadence", [])), set(b.get("cadence", []))
     if ca and cb and not (ca & cb):
-        return f"stated cadence differs: {sorted(ca)} vs {sorted(cb)}"
+        return f"stated cadence differs: {sorted(ca)} vs {sorted(cb)}", "cadence"
     na, nb = dict(a.get("numbers", [])), dict(b.get("numbers", []))
     for unit, va in na.items():
         if unit in nb and nb[unit] != va:
-            return f"stated value differs: {va} {unit}(s) vs {nb[unit]} {unit}(s)"
-    return None
+            return f"stated value differs: {va} {unit}(s) vs {nb[unit]} {unit}(s)", "number"
+    return None, None
 
 
 class OfflineBackend:
@@ -307,92 +337,16 @@ class OfflineBackend:
     """
 
     name = "offline-deterministic"
-    MIN_COVERAGE = 0.45     # floor for auto-filling an answer at all
-    MIN_DISTINCTIVE = 2     # distinct non-generic question terms the sentence must hit
-    POLARITY_COVERAGE = 0.34  # floor for the doc-vs-user polarity comparison.
-    # Deliberately separate from MIN_COVERAGE: that one governs whether we dare
-    # AUTO-FILL from a document, this one governs whether a sentence is on-topic
-    # enough to CONTRADICT the user. Sharing one constant silently disabled
-    # doc-vs-user detection when the auto-fill bar was raised.
-    AXIS_COVERAGE = 0.15    # floor for question-scoped antonym axes
-    LOOSE_COVERAGE = 0.30   # floor for unscoped cadence/number signals
-    PAIR_SHARED_TERMS = 1   # a contradicting pair must be about the SAME subject
-
-    def _terms(self, card: dict) -> list:
-        terms = [k.lower() for k in card.get("keywords", []) if len(k) > 3]
-        for acronym, expansion in (card.get("acronym_expansions") or {}).items():
-            terms += [acronym.lower()] + [w for w in expansion.lower().split() if len(w) > 3]
-        return list(dict.fromkeys(terms))
-
-    def ground(self, card: dict, hits) -> Grounding:
-        """Deliberately hard to satisfy.
-
-        Keyword coverage alone happily returned a sentence about the secure
-        development lifecycle as the answer to "what is the function of your web
-        application?" — topically adjacent, factually useless. Requiring several
-        DISTINCTIVE (non-generic) question terms in the same sentence is what
-        separates an answer from a neighbour. When in doubt this returns
-        NOT_FOUND and the human is asked, which is the correct failure mode.
-        """
-        terms = self._terms(card)
-        distinctive = [t for t in terms if t not in self.GENERIC_TERMS]
-        best = None
-        for rank, hit in enumerate(hits):
-            for sentence in _sentences(hit.text):
-                cov = _coverage(terms, sentence)
-                low = sentence.lower()
-                n_distinct = sum(1 for t in distinctive if t in low)
-                if n_distinct < self.MIN_DISTINCTIVE:
-                    continue
-                score = cov - 0.03 * rank  # prefer better-ranked chunks on ties
-                if best is None or score > best[0]:
-                    best = (score, cov, hit, sentence)
-        if best is None or best[1] < self.MIN_COVERAGE:
-            return Grounding(
-                False, None, None, None, round(best[1], 2) if best else 0.0,
-                "No retrieved excerpt covered enough of the question's distinctive terms.",
-                self.name,
-            )
-        _, cov, hit, sentence = best
-        return Grounding(
-            True, sentence, sentence, hit.source, round(min(0.95, 0.45 + cov), 2),
-            f"Best sentence covered {cov:.0%} of question terms in {hit.source}.", self.name,
-        )
-
-    def _claims(self, card: dict, hits) -> list:
-        """On-topic, signal-bearing sentences as (coverage, source, sentence, signals).
-
-        Two floors, because the signal families fail differently: an antonym AXIS
-        is already scoped to questions it bears on (axes_for), so a low floor is
-        safe. A CADENCE or NUMBER is scoped by nothing, so any two sentences saying
-        "annual" and "continuous" looked like a conflict — those need a high floor
-        AND a question that actually asks for a cadence/number.
-        """
-        terms = self._terms(card)
-        allowed = axes_for(card["question"])
-        shape = card.get("expected_answer_shape", "text")
-        question = card["question"].lower()
-        want_cadence = shape == "enum" or bool(
-            re.search(r"cadence|how often|how frequently|at least annually", question))
-        want_numbers = shape == "number+unit"
-        out = []
-        for hit in hits:
-            for sentence in _sentences(hit.text):
-                cov = _coverage(terms, sentence)
-                if cov < self.AXIS_COVERAGE:
-                    continue
-                sig = signals(sentence, allowed)
-                if not (want_cadence and cov >= self.LOOSE_COVERAGE):
-                    sig.pop("cadence", None)
-                if not (want_numbers and cov >= self.LOOSE_COVERAGE):
-                    sig.pop("numbers", None)
-                if sig.get("axes") or sig.get("cadence") or sig.get("numbers"):
-                    out.append((cov, hit.source, sentence, sig))
-        # Most on-topic first, with a mild penalty for very long sentences: a
-        # 400-word SOC 2 table row can out-score a focused policy sentence on raw
-        # coverage while being far worse evidence to show a human.
-        out.sort(key=lambda c: c[0] - 0.0008 * len(c[2].split()), reverse=True)
-        return out
+    # All thresholds below are COUNTS of distinct non-generic question terms found
+    # in a sentence, never fractions of the term list. A fraction depends on how
+    # many keywords a card happens to carry: the same BC/DR sentence scored 0.44
+    # against the stub card and 0.07 against Track A's richer card for the same
+    # question, which silently switched conflict detection off when the real
+    # cards landed.
+    MIN_DISTINCTIVE = 3       # terms a sentence must hit before we AUTO-FILL from it
+    CLAIM_DISTINCTIVE = 1     # terms a sentence must hit to count as a claim
+    POLARITY_DISTINCTIVE = 2  # terms before a sentence may CONTRADICT the user
+    PAIR_SHARED_TERMS = 1     # a contradicting pair must be about the SAME subject
 
     # Words that co-occur in almost any two security sentences. They make the
     # shared-subject test pass on coincidence: "Risk Management Policy" and
@@ -404,11 +358,104 @@ class OfflineBackend:
         "organization", "requirement", "requirements", "program", "evidence",
     })
 
+    def _terms(self, card: dict) -> list:
+        """Comparable single words from a card's keywords.
+
+        The contract lets `keywords` hold phrases, and Track A's real cards do
+        ("disaster recovery", "authenticator assurance") where the stub used bare
+        words. Matching is a substring test and a phrase almost never appears
+        verbatim in a sentence, so phrase-only cards matched nothing. Split
+        phrases into words, and keep the phrase too.
+        """
+        terms = []
+        for keyword in card.get("keywords", []):
+            low = keyword.lower().strip()
+            if len(low) > 3:
+                terms.append(low)
+            terms += [w for w in re.split(r"[^a-z0-9-]+", low) if len(w) > 3]
+        for acronym, expansion in (card.get("acronym_expansions") or {}).items():
+            terms.append(acronym.lower())
+            terms += [w for w in expansion.lower().split() if len(w) > 3]
+        return list(dict.fromkeys(terms))
+
+    @classmethod
+    def _hits(cls, terms: list, text: str) -> list:
+        """Distinct non-generic question terms present in `text`."""
+        low = text.lower()
+        return [t for t in terms if t not in cls.GENERIC_TERMS and t in low]
+
     @classmethod
     def _shared(cls, terms: list, a: str, b: str) -> list:
         la, lb = a.lower(), b.lower()
         return [t for t in terms
                 if t not in cls.GENERIC_TERMS and t in la and t in lb]
+
+    def ground(self, card: dict, hits) -> Grounding:
+        """Deliberately hard to satisfy.
+
+        Keyword matching alone happily returned a sentence about the secure
+        development lifecycle as the answer to "what is the function of your web
+        application?" — topically adjacent, factually useless. Requiring several
+        DISTINCTIVE question terms in one sentence separates an answer from a
+        neighbour. When in doubt this returns NOT_FOUND and the human is asked,
+        which is the correct failure mode.
+        """
+        terms = self._terms(card)
+        best = None
+        for rank, hit in enumerate(hits):
+            for sentence in _sentences(hit.text):
+                n = len(self._hits(terms, sentence))
+                if n < self.MIN_DISTINCTIVE:
+                    continue
+                score = n - 0.15 * rank - 0.004 * len(sentence.split())
+                if best is None or score > best[0]:
+                    best = (score, n, hit, sentence)
+        if best is None:
+            return Grounding(
+                False, None, None, None, 0.0,
+                "No retrieved excerpt hit enough of the question's distinctive terms.",
+                self.name,
+            )
+        _, n, hit, sentence = best
+        return Grounding(
+            True, sentence, sentence, hit.source, round(min(0.95, 0.45 + 0.1 * n), 2),
+            f"Best sentence hit {n} distinctive question terms in {hit.source}.", self.name,
+        )
+
+    def _claims(self, card: dict, hits) -> list:
+        """On-topic, signal-bearing sentences as (n_terms, source, sentence, signals).
+
+        Two gates, because the signal families fail differently: an antonym AXIS is
+        already scoped to questions it bears on (axes_for), so one matched term is
+        enough. A CADENCE or NUMBER is scoped by nothing, so any two sentences
+        saying "annual" and "continuous" looked like a conflict — those need more
+        matched terms AND a question that actually asks for a cadence/number.
+        """
+        terms = self._terms(card)
+        allowed = axes_for(card["question"])
+        shape = card.get("expected_answer_shape", "text")
+        question = card["question"].lower()
+        want_cadence = shape == "enum" or bool(
+            re.search(r"cadence|how often|how frequently|at least annually", question))
+        want_numbers = shape == "number+unit"
+        out = []
+        for hit in hits:
+            for sentence in _sentences(hit.text):
+                n = len(self._hits(terms, sentence))
+                if n < self.CLAIM_DISTINCTIVE:
+                    continue
+                sig = signals(sentence, allowed)
+                if not (want_cadence and n >= self.POLARITY_DISTINCTIVE):
+                    sig.pop("cadence", None)
+                if not (want_numbers and n >= self.POLARITY_DISTINCTIVE):
+                    sig.pop("numbers", None)
+                if sig.get("axes") or sig.get("cadence") or sig.get("numbers"):
+                    out.append((n, hit.source, sentence, sig))
+        # Strongest claims first, with a mild penalty for very long sentences: a
+        # 400-word SOC 2 table row can out-score a focused policy sentence while
+        # being far worse evidence to show a human.
+        out.sort(key=lambda c: c[0] - 0.004 * len(c[2].split()), reverse=True)
+        return out
 
     def compare(self, card: dict, hits) -> Comparison:
         claims = self._claims(card, hits)
@@ -419,15 +466,18 @@ class OfflineBackend:
                 _, src_b, sent_b, sig_b = claims[j]
                 if src_a == src_b:  # cross-SOURCE only
                     continue
-                if len(self._shared(terms, sent_a, sent_b)) < self.PAIR_SHARED_TERMS:
+                why, kind = contradiction(sig_a, sig_b)
+                if why and kind != "axis" and \
+                        len(self._shared(terms, sent_a, sent_b)) < self.PAIR_SHARED_TERMS:
                     # Two sentences can each be on-topic for the question while
-                    # discussing different things. "Vulnerability trends and
-                    # unremediated exposure" (vuln policy) vs "periodic access
-                    # privilege reviews ... closure" (SOC 2) share no question term,
-                    # and were being reported as a conflict on Q39 (scan cadence).
-                    # A real contradiction needs both sides on the same subject.
+                    # discussing different things — a shared cadence word alone
+                    # reported a conflict on Q39 (scan cadence) between sentences
+                    # about vulnerability trends and about access reviews.
+                    # Axis matches are exempt: they already demand the same
+                    # specific vocabulary on both sides, and the shared-term test
+                    # wrongly blocked Q61, where the shared subject is "password"
+                    # but the question never uses that word.
                     continue
-                why = contradiction(sig_a, sig_b)
                 if why:
                     return Comparison(
                         False,
@@ -440,6 +490,15 @@ class OfflineBackend:
                     )
         return Comparison(True, "No contradiction detected across sources.", [], self.name)
 
+    def _user_conflict(self, source, user_answer, user_sig, sentence, doc_sig, why):
+        return Comparison(
+            False,
+            f"Your answer conflicts with {source} — {why}.",
+            [{"source": "user", "quote": user_answer, "value": json.dumps(user_sig)},
+             {"source": source, "quote": sentence, "value": json.dumps(doc_sig)}],
+            self.name,
+        )
+
     def compare_user(self, card: dict, user_answer: str, hits) -> Comparison:
         allowed = axes_for(card["question"])
         user_sig = signals(user_answer, allowed)
@@ -449,30 +508,36 @@ class OfflineBackend:
             elif re.match(r"^\s*(no|n|false)\b", user_answer.strip(), re.I):
                 user_sig["polarity"] = "negative"
         terms = self._terms(card)
-        seen = set()
+
+        # Axis disagreements are specific enough to check against every source.
         for hit in hits:
-            if hit.source in seen:
-                continue
-            for sentence in sorted(_sentences(hit.text),
-                                   key=lambda s: _coverage(terms, s), reverse=True)[:3]:
-                cov = _coverage(terms, sentence)
-                if cov < self.AXIS_COVERAGE:
+            for sentence in _sentences(hit.text):
+                if len(self._hits(terms, sentence)) < self.CLAIM_DISTINCTIVE:
                     continue
-                doc_sig = signals(sentence, allowed)
-                why = contradiction(user_sig, doc_sig)
-                if why is None and cov >= self.POLARITY_COVERAGE:
-                    up, dp = user_sig.get("polarity"), doc_sig.get("polarity")
-                    if up and dp and up != dp:
-                        why = f"your answer reads as {up}, but the document reads as {dp}"
+                why, _ = contradiction(user_sig, signals(sentence, allowed))
                 if why:
-                    return Comparison(
-                        False,
-                        f"Your answer conflicts with {hit.source} — {why}.",
-                        [{"source": "user", "quote": user_answer, "value": json.dumps(user_sig)},
-                         {"source": hit.source, "quote": sentence, "value": json.dumps(doc_sig)}],
-                        self.name,
-                    )
-            seen.add(hit.source)
+                    return self._user_conflict(hit.source, user_answer, user_sig, sentence,
+                                               signals(sentence, allowed), why)
+
+        # Polarity is a much weaker signal: a document can be negative about a
+        # different aspect of the same topic ("Removable media is NOT an approved
+        # storage location" flagged a user's correct "Yes, AES-256 at rest").
+        # So compare polarity against the single most on-topic sentence in the
+        # whole corpus slice — the best evidence — not the first flip found.
+        best = None
+        for hit in hits:
+            for sentence in _sentences(hit.text):
+                n = len(self._hits(terms, sentence))
+                if best is None or n > best[0]:
+                    best = (n, hit.source, sentence)
+        if best and best[0] >= self.POLARITY_DISTINCTIVE:
+            _, source, sentence = best
+            doc_sig = signals(sentence, allowed)
+            up, dp = user_sig.get("polarity"), doc_sig.get("polarity")
+            if up and dp and up != dp:
+                return self._user_conflict(
+                    source, user_answer, user_sig, sentence, doc_sig,
+                    f"your answer reads as {up}, but the document reads as {dp}")
         return Comparison(True, "User answer is consistent with the documents.", [], self.name)
 
 

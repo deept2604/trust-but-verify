@@ -61,6 +61,27 @@ class Retriever:
             hits.append(Hit(c["source"], c["section"], c["text"], float(scores[i])))
         return hits
 
+    def search_for_conflicts(self, card: dict, top_k: int = 10) -> list[Hit]:
+        """Question-driven hits, plus hits for any conflict axis that applies.
+
+        Cross-source detection can only fire if both poles are retrieved, and the
+        question's own words frequently reach only one of them.
+        """
+        from agent.llm import AXIS_PROBES, axes_for
+
+        hits = self.search_diverse(self.build_query(card), top_k=top_k)
+        seen = {(h.source, h.section, h.text[:80]) for h in hits}
+        for axis in axes_for(card["question"]):
+            probe = AXIS_PROBES.get(axis)
+            if not probe:
+                continue
+            for hit in self.search_diverse(f"{card['question']} {probe}", top_k=6, per_source=2):
+                key = (hit.source, hit.section, hit.text[:80])
+                if key not in seen:
+                    seen.add(key)
+                    hits.append(hit)
+        return hits
+
     def search_diverse(self, query: str, top_k: int = 10, per_source: int = 3) -> list[Hit]:
         """Top-k but capped per source, so >=2 distinct docs can surface.
 

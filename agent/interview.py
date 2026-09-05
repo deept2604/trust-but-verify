@@ -86,7 +86,7 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn) -> dict:
 
     with tracer.step("tool_call", f"search:Q{qid}", tool_name="bm25.search",
                      input_summary=card["question"]) as rec:
-        hits = retriever.search_diverse(retriever.build_query(card), top_k=TOP_K)
+        hits = retriever.search_for_conflicts(card, top_k=TOP_K)
         rec["output_summary"] = (
             f"{len(hits)} chunks from {len({h.source for h in hits})} source(s): "
             + ", ".join(dict.fromkeys(h.source for h in hits))[:200]

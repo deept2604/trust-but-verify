@@ -14,6 +14,28 @@ Pipeline per question: BM25 retrieve (source-diverse) -> cross-source conflict c
 ground -> **verbatim quote check** -> ask the user if unresolved -> shape-validated
 follow-ups -> doc-vs-user conflict check -> write `state/profile.json`.
 
+## Running against Track A's real corpus (as of this commit)
+
+`state/chunks.jsonl` + `seed/question_cards.json` **have landed and are what runs
+now** — the stub is only a fallback. Full 66-question pass on the real corpus:
+
+| | |
+|---|---|
+| verified_from_docs | 52 |
+| unknown (asked, user said don't know) | 11 |
+| conflict (awaiting a human) | 3 |
+| cross-source conflicts, all true positives | 3 / 66 |
+| schema violations | 0 |
+
+Two bugs the real corpus exposed that the stub never would have, both now fixed:
+
+- **Phrase keywords.** The contract lets `keywords` hold phrases and Track A's cards
+  use them ("disaster recovery"); the stub used bare words. Matching is a substring
+  test, so phrases matched nothing and conflict detection silently switched off.
+- **Fractional thresholds.** Scores were fractions of the term list, so the same
+  sentence scored 0.44 against a stub card and 0.07 against the richer real card for
+  the same question. All thresholds are now absolute counts of matched terms.
+
 ## Corpus: stub vs real  (FOR NIKED / TRACK A)
 
 The engine reads `state/chunks.jsonl` and `seed/question_cards.json` — your files —
@@ -55,7 +77,18 @@ Three things the stub had to solve that your version will hit too:
   the deterministic offline backend. Set `ANTHROPIC_API_KEY` and drop `--offline` to
   use the real one — expect the auto-fill rate and answer quality to jump, and
   re-check the quote gate at that point.
-- Offline auto-fill is tuned for precision over recall: 22/66 verified, 42 asked.
-  Some survivors are still only adjacent to the question (Q9 is the worst).
-- Cross-source detection covers three curated antonym axes (geo redundancy, finding
-  status, password rotation) plus cadence/number mismatches. It is not general.
+- Cross-source detection covers two curated antonym axes (geo redundancy, password
+  rotation) plus cadence/number mismatches. It is not general.
+- **I removed a `finding_status` (open vs remediated) axis.** On the real corpus it
+  produced only false positives — it cannot distinguish a policy describing a
+  remediation *process* from a *status claim* about actual findings. The real
+  conflict it was meant to catch is genuine and still undetected: **every one of the
+  20 findings in `VAPT Report 01.docx` is marked `Open`** (including a CVSS 8.1
+  "Missing Authentication Throughout the Application", tested 2025-10-20) while the
+  SOC 2 report records "No Exceptions Noted" and the vulnerability policy requires
+  High findings closed within 30 days. Catching that needs the findings table parsed
+  as rows with a status column, not regex over prose. Q66 is consequently the
+  weakest auto-filled answer in the set — treat it as a known gap, not a demo beat.
+- Offline auto-fill precision is roughly 3-in-4 on a manual spot check; Q37 and Q66
+  quote adjacent material rather than answering. The `claude-opus-5` path should
+  close most of that, and is exactly the thing I could not run.

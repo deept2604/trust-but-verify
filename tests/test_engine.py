@@ -115,7 +115,7 @@ def test_conflicts_on_real_docs():
     cards = {c["question_id"]: c for c in corpus.load_cards()[0]}
     fired = {}
     for qid, card in cards.items():
-        hits = r.search_diverse(r.build_query(card), top_k=10)
+        hits = r.search_for_conflicts(card, top_k=10)
         c = conflicts.cross_source(b, card, hits)
         if c:
             fired[qid] = c
@@ -125,7 +125,7 @@ def test_conflicts_on_real_docs():
 
     # doc vs user: the demo-on-demand detector
     card = cards["20"]
-    hits = r.search_diverse(r.build_query(card), top_k=10)
+    hits = r.search_for_conflicts(card, top_k=10)
     c = conflicts.doc_vs_user(b, card, "No, we don't encrypt data at rest.", hits)
     check("user contradicting the docs is caught", c is not None,
           "no conflict raised for a flat contradiction")

@@ -20,6 +20,24 @@ REAL_CARDS = ROOT / "seed" / "question_cards.json"
 STUB_CARDS = ROOT / "seed" / "question_cards.stub.json"
 
 REQUIRED_CHUNK_KEYS = {"source", "section", "text"}
+
+_MOJIBAKE = ("â€™", "â€œ", "â€\x9d", "â€”", "â€“", "â€˜")
+
+
+def _fix_mojibake(text: str) -> str:
+    """Repair UTF-8-read-as-cp1252 damage carried in from the source documents.
+
+    "applicationâ€™s" is in Regodit's own VAPT report. Repairing here (rather than
+    in whichever tool built the chunks) keeps chunk text and quoted evidence
+    identical no matter who produced chunks.jsonl — the verbatim quote check
+    compares against exactly this text, and it is what lands in the questionnaire.
+    """
+    if not any(m in text for m in _MOJIBAKE):
+        return text
+    try:
+        return text.encode("cp1252", errors="strict").decode("utf-8", errors="strict")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return text
 REQUIRED_CARD_KEYS = {"question_id", "topic", "question", "expected_answer_shape"}
 
 
@@ -54,6 +72,8 @@ def load_chunks() -> tuple[list[dict], bool]:
         if not REQUIRED_CHUNK_KEYS <= obj.keys() or not str(obj.get("text", "")).strip():
             bad += 1
             continue
+        obj["text"] = _fix_mojibake(obj["text"])
+        obj["section"] = _fix_mojibake(str(obj.get("section", "")))
         chunks.append(obj)
     if bad:
         print(f"[corpus] warning: skipped {bad} malformed line(s) in {path.name}")
