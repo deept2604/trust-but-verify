@@ -24,8 +24,8 @@ CHECK
 echo "[1/3] building the claim graph…"
 "$PY" -m v2.ingest | tail -4
 echo
-echo "[2/3] answering all 66 questions…"
-"$PY" v2/run.py --no-export | tail -5
+echo "[2/3] answering all 66 questions…   (RESET=1 ./v2/start.sh to rehearse from scratch)"
+"$PY" v2/run.py --no-export ${RESET:+--reset} | tail -6
 echo
 echo "[3/3] serving on http://localhost:${PORT:-8000}  (ctrl-c to stop)"
 command -v open >/dev/null && (sleep 2 && open "http://localhost:${PORT:-8000}") &

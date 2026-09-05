@@ -33,6 +33,19 @@ PROFILE_V2 = REPO_ROOT / "state" / "profile.v2.json"
 EXPORT_V2 = REPO_ROOT / "output" / "Regodit_Questionnaire_Filled_v2.xlsx"
 
 
+def reset_answers(store: ClaimStore) -> None:
+    """Forget every answer and resolution, keeping the extracted claims.
+
+    Needed to rehearse: once a conflict has been resolved the agent correctly
+    stops re-asking, so without this a second run-through never shows the
+    conflict that the whole demo is built around.
+    """
+    with store._lock:
+        store.db.execute("DELETE FROM answers")
+        store.db.execute("DELETE FROM answer_history")
+        store.db.commit()
+
+
 def run_all(store: ClaimStore, verbose: bool = True) -> dict:
     cards = json.loads(CARDS.read_text())
     facts: dict[str, dict] = {}
@@ -112,8 +125,14 @@ def export(profile: Path = PROFILE_V2, out: Path = EXPORT_V2) -> int:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Answer all 66 from the claim graph and export.")
     ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--reset", action="store_true",
+                    help="forget all answers and resolutions first (rehearse from scratch)")
     a = ap.parse_args()
-    run_all(ClaimStore())
+    _store = ClaimStore()
+    if a.reset:
+        reset_answers(_store)
+        print("[reset] all answers and resolutions cleared\n")
+    run_all(_store)
     if not a.no_export:
         print()
         raise SystemExit(export())
