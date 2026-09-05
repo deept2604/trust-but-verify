@@ -3,7 +3,7 @@
     "42": {
       "topic": "Business Continuity & Disaster Recovery",
       "question": "Please provide a copy of your BC/DR policy for review.",
-      "value": "Single AWS region only - the SOC 2 cross-region line is wrong, use the BC/DR policy wording",
+      "value": "The BC/DR policy is correct: single region, zonal recovery, no cross-region replication.",
       "status": "confirmed_by_user",
       "evidence": [
         {
@@ -30,7 +30,7 @@
             "value": "{\"geo_redundancy\": \"single_region\"}"
           }
         ],
-        "resolution": "User resolved conflict: Regodit AI_SOC2_Type_II_Report_Test.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'. -> Single AWS region only - the SOC 2 cross-region line is wrong, use the BC/DR policy wording",
+        "resolution": "User resolved conflict: Regodit AI_SOC2_Type_II_Report_Test.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'. -> The BC/DR policy is correct: single region, zonal recovery, no cross-region replication.",
         "resolved_by": "user"
       },
       "history": [
@@ -52,12 +52,12 @@
           "asked_at": null
         }
       ],
-      "asked_at": "2026-09-05T17:34:41+00:00"
+      "asked_at": "2026-09-05T17:39:10+00:00"
     },
     "13": {
       "topic": "Security Awareness & Training",
       "question": "Does your organization provide role based security awareness training at least annually?",
-      "value": "Yes - annual role-based training, I was wrong",
+      "value": "No, we do not currently run annual training — the policy describes our target state, not what's actually happening yet.",
       "status": "confirmed_by_user",
       "evidence": [
         {
@@ -70,7 +70,7 @@
         "claims": [
           {
             "source": "user",
-            "quote": "No, we do not",
+            "quote": "No, we do not.",
             "value": "{\"axes\": {}, \"polarity\": \"negative\"}"
           },
           {
@@ -79,12 +79,12 @@
             "value": "{\"axes\": {}, \"cadence\": [\"annual\"], \"polarity\": \"affirmative\"}"
           }
         ],
-        "resolution": "User resolved doc-vs-user conflict: Your answer conflicts with Regodit_hr_policy_v1.0.docx — your answer reads as negative, but the document reads as affirmative. -> Yes - annual role-based training, I was wrong",
+        "resolution": "User resolved doc-vs-user conflict: Your answer conflicts with Regodit_hr_policy_v1.0.docx — your answer reads as negative, but the document reads as affirmative. -> No, we do not currently run annual training — the policy describes our target state, not what's actually happening yet.",
         "resolved_by": "user"
       },
       "history": [
         {
-          "value": "No, we do not",
+          "value": "No, we do not.",
           "status": "conflict",
           "evidence": [
             {
@@ -93,15 +93,15 @@
               "quote": "The training is repeated annually to reinforce knowledge and to account for evolving security threats."
             }
           ],
-          "asked_at": "2026-09-05T17:34:41+00:00"
+          "asked_at": "2026-09-05T17:39:10+00:00"
         }
       ],
-      "asked_at": "2026-09-05T17:34:41+00:00"
+      "asked_at": "2026-09-05T17:39:10+00:00"
     },
     "61": {
       "topic": "Asset Management",
       "question": "Are the external authenticators in use, NIST compliant?",
-      "value": "No - we follow NIST SP 800-63B so we deliberately do not enforce composition rules",
+      "value": "Yes — the password policy explicitly cites NIST SP 800-63B, which is the more authoritative and specific source here.",
       "status": "confirmed_by_user",
       "evidence": [
         {
@@ -128,7 +128,7 @@
             "value": "{\"password_rotation\": \"complexity_enforced\"}"
           }
         ],
-        "resolution": "User resolved conflict: Regodit_password_and_secrets_policy_v1.0.docx and Regodit AI_SOC2_Type_II_Report_Test.docx disagree — password rotation: one source indicates 'no_rotation', the other 'complexity_enforced'. -> No - we follow NIST SP 800-63B so we deliberately do not enforce composition rules",
+        "resolution": "User resolved conflict: Regodit_password_and_secrets_policy_v1.0.docx and Regodit AI_SOC2_Type_II_Report_Test.docx disagree — password rotation: one source indicates 'no_rotation', the other 'complexity_enforced'. -> Yes — the password policy explicitly cites NIST SP 800-63B, which is the more authoritative and specific source here.",
         "resolved_by": "user"
       },
       "history": [
@@ -150,7 +150,982 @@
           "asked_at": null
         }
       ],
-      "asked_at": "2026-09-05T17:34:41+00:00"
+      "asked_at": "2026-09-05T17:39:10+00:00"
+    },
+    "1": {
+      "topic": "Governance",
+      "question": "Does your organization have a formal Information Security Program established?",
+      "value": "The Chief Executive Officer, acting as Chief Information Security Officer, holds overall accountability for information security, owns cloud infrastructure and IT, approves policies, and leads the annual risk assessment.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_information_security_policy_v1.0.docx",
+          "section": "2. Roles and Responsibilities -> 4. Information Classification and Handling",
+          "quote": "The Chief Executive Officer, acting as Chief Information Security Officer, holds overall accountability for information security, owns cloud infrastructure and IT, approves policies, and leads the annual risk assessment."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "2": {
+      "topic": "Governance",
+      "question": "Does your organization have a published set of Information Security policies, standards and procedures?",
+      "value": "Maintained with high standards of confidentiality.; Examples: Customer account credentials; API keys and integration tokens; on-call schedules; escalation routing configurations; alerting rule definitions.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "3.11 Data (table) -> 4.1 SOC 2 Overview",
+          "quote": "Maintained with high standards of confidentiality.; Examples: Customer account credentials; API keys and integration tokens; on-call schedules; escalation routing configurations; alerting rule definitions."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "3": {
+      "topic": "Governance",
+      "question": "Does your organization have a public information security policy?",
+      "value": "Category: Public; Description: Information not classified as confidential and appropriate for general distribution.; Examples: Website marketing content; press releases; product documentation; publicly published status page information.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "3.11 Data (table) -> 4.1 SOC 2 Overview",
+          "quote": "Category: Public; Description: Information not classified as confidential and appropriate for general distribution.; Examples: Website marketing content; press releases; product documentation; publicly published status page information."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "4": {
+      "topic": "Governance",
+      "question": "Does your organization document role descriptions including relevant cybersecurity & data protection responsibilities?",
+      "value": "SOC 2 TSC Reference: CC6.3; Trust Criteria: The entity authorizes, modifies, or removes access to data, software, functions, and other protected information assets based on roles, responsibilities, or the system design and changes, giving consideration to the concepts of least privilege and segregation of duties.; Control Activity Specified by the Service Organization: Access rights are assigned, modified, and removed based on confirmed role assignments.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 9)",
+          "quote": "SOC 2 TSC Reference: CC6.3; Trust Criteria: The entity authorizes, modifies, or removes access to data, software, functions, and other protected information assets based on roles, responsibilities, or the system design and changes, giving consideration to the concepts of least privilege and segregation of duties.; Control Activity Specified by the Service Organization: Access rights are assigned, modified, and removed based on confirmed role assignments."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "5": {
+      "topic": "Governance",
+      "question": "Is there a procedure in place for overseeing cybersecurity and data protection controls, that includes how issues are escalated to leadership?",
+      "value": "The acting CISO and the Chief Technology Officer coordinate containment, remediation, and post-incident review.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_information_security_policy_v1.0.docx",
+          "section": "14. Vulnerability and Patch Management -> 18. Integration with Other Policies",
+          "quote": "The acting CISO and the Chief Technology Officer coordinate containment, remediation, and post-incident review."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "6": {
+      "topic": "Third-Party Risk Management",
+      "question": "Will you be using any contractors or sub-contractors to complete the engagement with Client XYZ?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:11+00:00"
+    },
+    "7": {
+      "topic": "Third-Party Risk Management",
+      "question": "Do you have a third-party risk management program/policy in place?",
+      "value": "Dependency on critical vendors, and the resilience they offer, is assessed as part of vendor due diligence and the annual risk assessment under the Risk Management Policy.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+          "section": "7. Resilience and Recovery Approach -> 10. Third-Party Dependencies",
+          "quote": "Dependency on critical vendors, and the resilience they offer, is assessed as part of vendor due diligence and the annual risk assessment under the Risk Management Policy."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "8": {
+      "topic": "Third-Party Risk Management",
+      "question": "Please attach your Third-Party Risk Management Policy.",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:11+00:00"
+    },
+    "9": {
+      "topic": "Third-Party Risk Management",
+      "question": "Does your third-party risk management program include supply chain protections?",
+      "value": "Confidential Information means all trade secrets or confidential or proprietary information or business strategies of a Disclosure, including without limitation confidential or proprietary information relating to: (i) products, contracts, personnel archives, administrative documents, lists of suppliers, sales materials, all quality management methods, pricing methods, sales methods, customers’ materials; any of Discloser’s assets and respective actual or contemplated business activities, the status thereof and actual or contemplated financing thereof, (ii) any sponsors of, investors in, or lenders to Disclosure; (iii) any other contract counterparties or business relationships of Disclosure; (iv) methods for arranging a value chain, distributing a product or distributing revenues, technical materials, development plans, development prospectuses, technical files, technical diagrams, drawings, formulas, application, designs, models and relevant technical articles, technical reports, collectively, the “Confidential Technical Information;” or (v) the status, subject matter or scope of any patent applications relating to the Confidential Technical Information; (vi) any financial information relating to Disclosure and all financial materials, including but not limited to all bank account materials, stockholders’ materials, investment background; (vii) any third party confidential information that Disclosure has the responsibility to keep confidential pursuant to laws and agreements between Disclosure and such third party; and any other information that Disclosure claims as confidential.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Master Services Agreement.docx",
+          "section": "Warranty and Standard Performance. (part 2)",
+          "quote": "Confidential Information means all trade secrets or confidential or proprietary information or business strategies of a Disclosure, including without limitation confidential or proprietary information relating to: (i) products, contracts, personnel archives, administrative documents, lists of suppliers, sales materials, all quality management methods, pricing methods, sales methods, customers’ materials; any of Discloser’s assets and respective actual or contemplated business activities, the status thereof and actual or contemplated financing thereof, (ii) any sponsors of, investors in, or lenders to Disclosure; (iii) any other contract counterparties or business relationships of Disclosure; (iv) methods for arranging a value chain, distributing a product or distributing revenues, technical materials, development plans, development prospectuses, technical files, technical diagrams, drawings, formulas, application, designs, models and relevant technical articles, technical reports, collectively, the “Confidential Technical Information;” or (v) the status, subject matter or scope of any patent applications relating to the Confidential Technical Information; (vi) any financial information relating to Disclosure and all financial materials, including but not limited to all bank account materials, stockholders’ materials, investment background; (vii) any third party confidential information that Disclosure has the responsibility to keep confidential pursuant to laws and agreements between Disclosure and such third party; and any other information that Disclosure claims as confidential."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "10": {
+      "topic": "Third-Party Risk Management",
+      "question": "Do your vendor and subcontractor agreements include clauses requiring adherence to cybersecurity and data privacy standards, and do these requirements flow down to all applicable subcontractors and suppliers?",
+      "value": "Trust Criteria: Regodit AI establishes agreements with third parties and subcontractors (including AWS) that include clearly defined terms, conditions, security requirements, and data processing obligations.; Control Activity Specified by the Service Organization: We obtained the list of critical vendors and inspected signed service agreements, SLAs, and DPAs for selected vendors.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table)",
+          "quote": "Trust Criteria: Regodit AI establishes agreements with third parties and subcontractors (including AWS) that include clearly defined terms, conditions, security requirements, and data processing obligations.; Control Activity Specified by the Service Organization: We obtained the list of critical vendors and inspected signed service agreements, SLAs, and DPAs for selected vendors."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "11": {
+      "topic": "Security Awareness & Training",
+      "question": "Do you provide security awareness training at onboarding and at least annually thereafter for all personnel including contractors?",
+      "value": "All employees receive security awareness training, including how to recognize and report a suspected incident at onboarding and annually thereafter",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_Incident_Management_Policy_v1.0.docx",
+          "section": "11. Testing and Training -> Approval (table)",
+          "quote": "All employees receive security awareness training, including how to recognize and report a suspected incident at onboarding and annually thereafter"
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "12": {
+      "topic": "Security Awareness & Training",
+      "question": "How frequently are employees trained on policies in your organization?",
+      "value": "All employees receive security awareness training, including how to recognize and report a suspected incident at onboarding and annually thereafter",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_Incident_Management_Policy_v1.0.docx",
+          "section": "11. Testing and Training -> Approval (table)",
+          "quote": "All employees receive security awareness training, including how to recognize and report a suspected incident at onboarding and annually thereafter"
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "14": {
+      "topic": "Privacy",
+      "question": "Does your organization have privacy controls and or Data Privacy program in place?",
+      "value": "Consultant agrees that it has in place and maintains appropriate security measures and safeguards designed to (i) ensure the security and confidentiality of Customer Information and Company’s Data, including, without limitation, personally identifiable information; (ii) protect against any anticipated threats or hazards to the security and integrity of Company’s computing environment and systems when being accessed by Consultant; and (iii) protect against any unauthorized use or disclosure of any Customer Information and Company’s Data, which includes personally identifiable information, consistent with applicable law, industry standards concerning privacy, data protection, confidentiality or information security, and this Agreement.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Employment Contract 01.docx",
+          "section": "Service Agreement (part 13)",
+          "quote": "Consultant agrees that it has in place and maintains appropriate security measures and safeguards designed to (i) ensure the security and confidentiality of Customer Information and Company’s Data, including, without limitation, personally identifiable information; (ii) protect against any anticipated threats or hazards to the security and integrity of Company’s computing environment and systems when being accessed by Consultant; and (iii) protect against any unauthorized use or disclosure of any Customer Information and Company’s Data, which includes personally identifiable information, consistent with applicable law, industry standards concerning privacy, data protection, confidentiality or information security, and this Agreement."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "15": {
+      "topic": "Privacy",
+      "question": "Will your personnel or your product require access to sensitive data (i.e PII, PI, PHI) to complete the engagement with Regodit?",
+      "value": "Maintain the security and confidentiality of protected information, including personally identifiable information (PII) and protected health information (PHI).",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "BCP_DR_Plan_Solsphere.docx",
+          "section": "Business Continuity & Disaster Recovery (BCP / DR) Plan -> 4. Roles and Responsibilities (table)",
+          "quote": "Maintain the security and confidentiality of protected information, including personally identifiable information (PII) and protected health information (PHI)."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "16": {
+      "topic": "Privacy",
+      "question": "Please provide a copy of your data retention schedule and secure disposal procedures",
+      "value": "Trust Criteria: Regodit AI has established mechanisms for secure disposal of data residing on AWS infrastructure, relying on AWS's documented media destruction controls.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 17)",
+          "quote": "Trust Criteria: Regodit AI has established mechanisms for secure disposal of data residing on AWS infrastructure, relying on AWS's documented media destruction controls."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "17": {
+      "topic": "Privacy",
+      "question": "Do you have a privacy policy in place? If so, please provide the attachment or URL.",
+      "value": "SOC 2 TSC Reference: P1.0; Trust Criteria: Notice and Communication of Objectives Related to Privacy: The entity provides notice to data subjects about its privacy practices to meet the entity's objectives related to privacy.; Control Activity Specified by the Service Organization: Regodit AI maintains a privacy notice that describes the types of personal information processed, the purposes for processing, the basis for processing under applicable data protection laws, data retention practices, and data subject rights.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 18)",
+          "quote": "SOC 2 TSC Reference: P1.0; Trust Criteria: Notice and Communication of Objectives Related to Privacy: The entity provides notice to data subjects about its privacy practices to meet the entity's objectives related to privacy.; Control Activity Specified by the Service Organization: Regodit AI maintains a privacy notice that describes the types of personal information processed, the purposes for processing, the basis for processing under applicable data protection laws, data retention practices, and data subject rights."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "18": {
+      "topic": "Privacy",
+      "question": "Does your organization ensure privacy requirements are extended to contractors and service providers through contractual agreements, and that roles and responsibilities concerning data privacy are clearly understood and documented?",
+      "value": "Trust Criteria: Regodit AI establishes agreements with third parties and subcontractors (including AWS) that include clearly defined terms, conditions, security requirements, and data processing obligations.; Control Activity Specified by the Service Organization: We obtained the list of critical vendors and inspected signed service agreements, SLAs, and DPAs for selected vendors.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table)",
+          "quote": "Trust Criteria: Regodit AI establishes agreements with third parties and subcontractors (including AWS) that include clearly defined terms, conditions, security requirements, and data processing obligations.; Control Activity Specified by the Service Organization: We obtained the list of critical vendors and inspected signed service agreements, SLAs, and DPAs for selected vendors."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "19": {
+      "topic": "Data Security",
+      "question": "Do you, or any third party you use to deliver services to Client XYZ, store sensitive information outside the United States? If so, where?",
+      "value": "Vendor will ensure that any personal information (“PII”) that is included in Customer Information, Company Data, or Company Confidential Information is protected against misuse and loss, and from unauthorized access, modification or disclosure, by (i) complying with the security provisions set forth in this Agreement; (ii) complying with all privacy laws and other applicable laws with respect to such PII and its collection; (iii) not using the Company Information other than necessary to perform pursuant to this Agreement or the applicable SOW; (iv) not process or maintain the PII outside the United States; (v) not disclose the PII to any third party; (vi) disclose PII to its employees only a need to know basis; and (vii) deliver to Company and/or destroy all copies of the PII upon request by Company.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Master Services Agreement.docx",
+          "section": "Warranty and Standard Performance. (part 6)",
+          "quote": "Vendor will ensure that any personal information (“PII”) that is included in Customer Information, Company Data, or Company Confidential Information is protected against misuse and loss, and from unauthorized access, modification or disclosure, by (i) complying with the security provisions set forth in this Agreement; (ii) complying with all privacy laws and other applicable laws with respect to such PII and its collection; (iii) not using the Company Information other than necessary to perform pursuant to this Agreement or the applicable SOW; (iv) not process or maintain the PII outside the United States; (v) not disclose the PII to any third party; (vi) disclose PII to its employees only a need to know basis; and (vii) deliver to Company and/or destroy all copies of the PII upon request by Company."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "20": {
+      "topic": "Data Security",
+      "question": "Do you require data-at-rest encryption for sensitive data?",
+      "value": "Sensitive data is encrypted at rest using AES-256 and in transit using TLS.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_information_security_policy_v1.0.docx",
+          "section": "9. Endpoint Security -> 13. Change Management and Secure Development",
+          "quote": "Sensitive data is encrypted at rest using AES-256 and in transit using TLS."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "21": {
+      "topic": "Data Security",
+      "question": "Do you require data-in-transit encryption for sensitive data? If so, please describe the encryption protocols used.",
+      "value": "007 Weak SSL/TLS configuration | CC6.7, CC7.1 | Cryptographic services not hardened; risk to data in transit. | A.10.1.1, A.13.1.1 | Crypto controls and network security controls need hardening (disable weak ciphers/protocols).",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "VAPT Report 01.docx",
+          "section": "4. Security Hardening: (part 5)",
+          "quote": "007 Weak SSL/TLS configuration | CC6.7, CC7.1 | Cryptographic services not hardened; risk to data in transit. | A.10.1.1, A.13.1.1 | Crypto controls and network security controls need hardening (disable weak ciphers/protocols)."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "22": {
+      "topic": "Data Security",
+      "question": "Will Regodit data be stored on site, in a data center, or by a third party?",
+      "value": "This report does not include the Cloud Hosting Services provided by Amazon Web Services (AWS) at its respective data center facilities.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "3.7 Complementary User Entity Controls (CUECs) -> 3.8 Complementary Subservice Organisation Controls (CSOCs)",
+          "quote": "This report does not include the Cloud Hosting Services provided by Amazon Web Services (AWS) at its respective data center facilities."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "23": {
+      "topic": "Data Security",
+      "question": "Do you have data retention policies and procedures for the secure disposal of information?",
+      "value": "Trust Criteria: Regodit AI has established mechanisms for secure disposal of data residing on AWS infrastructure, relying on AWS's documented media destruction controls.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 17)",
+          "quote": "Trust Criteria: Regodit AI has established mechanisms for secure disposal of data residing on AWS infrastructure, relying on AWS's documented media destruction controls."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "24": {
+      "topic": "Data Security",
+      "question": "If providing a product or SaaS platform that will access, store, or process Client XYZ data, are you able to provide applicable data flow diagrams showing how Regodit's data will flow through the tool upon request?",
+      "value": "B2B SaaS network architecture Illustrative reference diagrams — network segmentation and administrative access, annotated for SOC 2 review 1.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "network_architecture_diagrams.pdf",
+          "section": "Page 1 -> Page 2",
+          "quote": "B2B SaaS network architecture Illustrative reference diagrams — network segmentation and administrative access, annotated for SOC 2 review 1."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "25": {
+      "topic": "Physical Security",
+      "question": "Is there a policy in place for physical security requirements for your business?",
+      "value": "Offboarding is coordinated by the People Operations Officer using a documented checklist that covers revocation of access to systems, applications, and physical premises; deactivation of email and other organizational accounts; retrieval of company-issued assets such as laptops, mobile devices, identification badges, and keys; and removal from distribution lists and collaboration tools.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_hr_policy_v1.0.docx",
+          "section": "8. Disciplinary Action and Enforcement -> 9. Employee Termination and Offboarding",
+          "quote": "Offboarding is coordinated by the People Operations Officer using a documented checklist that covers revocation of access to systems, applications, and physical premises; deactivation of email and other organizational accounts; retrieval of company-issued assets such as laptops, mobile devices, identification badges, and keys; and removal from distribution lists and collaboration tools."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "26": {
+      "topic": "Physical Security",
+      "question": "Do you require physical access to any Client XYZ locations to complete your engagement?",
+      "value": "Subservice Organisation: AWS; Category: Security; Criteria: CC 6.4; Control Description: Physical access to AWS data centers is approved by an authorized individual and reviewed on a periodic basis.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "3.8 Complementary Subservice Organisation Controls (CSOCs) (table)",
+          "quote": "Subservice Organisation: AWS; Category: Security; Criteria: CC 6.4; Control Description: Physical access to AWS data centers is approved by an authorized individual and reviewed on a periodic basis."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "27": {
+      "topic": "Physical Security",
+      "question": "Are you willing to accept and acknowledge the expectations outlined in Client XYZ's Visitor Management document?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:11+00:00"
+    },
+    "28": {
+      "topic": "Physical Security",
+      "question": "Does your organization have procedures in place to track assets that are brought onto Client XYZ sites?",
+      "value": "The risk analysis process involves: identification and evaluation of assets; identification of risks; identification of existing controls; assessment of impact and probability; calculation of residual risk values; assignment of risk remediation ownership; and tracking of corrective actions through closure.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "3.5.2 Risk Assessment -> 3.5.5 Communication",
+          "quote": "The risk analysis process involves: identification and evaluation of assets; identification of risks; identification of existing controls; assessment of impact and probability; calculation of residual risk values; assignment of risk remediation ownership; and tracking of corrective actions through closure."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "29": {
+      "topic": "Physical Security",
+      "question": "Can you provide your organization's data protection policy, including evidence of physical safeguards for devices used onsite if requested?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:11+00:00"
+    },
+    "30": {
+      "topic": "Web Application Security",
+      "question": "Will Client XYZ be using a web application provided by you?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:11+00:00"
+    },
+    "31": {
+      "topic": "Web Application Security",
+      "question": "What is the name of your web application?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:11+00:00"
+    },
+    "32": {
+      "topic": "Web Application Security",
+      "question": "What is the function/purpose of your web application?",
+      "value": "System / Application: Regodit AI Platform Application; Provider / Platform: AWS (EKS / EC2); Purpose: Core SaaS application providing AI-powered incident triage, automated diagnosis, on-call orchestration, and post-incident analytics.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "3.10 Software (table)",
+          "quote": "System / Application: Regodit AI Platform Application; Provider / Platform: AWS (EKS / EC2); Purpose: Core SaaS application providing AI-powered incident triage, automated diagnosis, on-call orchestration, and post-incident analytics."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "33": {
+      "topic": "Web Application Security",
+      "question": "How do you report application security vulnerabilities?",
+      "value": "Third-party vulnerability assessment and penetration testing, commissioned at least annually and additionally following a major change to the product or infrastructure.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
+          "section": "2. Roles and Responsibilities -> 4. Vulnerability Identification",
+          "quote": "Third-party vulnerability assessment and penetration testing, commissioned at least annually and additionally following a major change to the product or infrastructure."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "34": {
+      "topic": "Web Application Security",
+      "question": "Does your web application have an SSL/TLS certificate?",
+      "value": "Before implementing HSTS, ensure that all server resources are accessible via HTTPS and that the server is configured with a valid SSL/TLS certificate, with a process in place for updating or replacing the certificate before it expires.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "VAPT Report 01.docx",
+          "section": "4. Disable or Secure Code Generation Features (part 30)",
+          "quote": "Before implementing HSTS, ensure that all server resources are accessible via HTTPS and that the server is configured with a valid SSL/TLS certificate, with a process in place for updating or replacing the certificate before it expires."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "35": {
+      "topic": "Web Application Security",
+      "question": "Does your application offer single sign-on (SSO) or are there plans to implement/offer SSO in the near future? If plans to implement in near future, include an implementation date in your justification.",
+      "value": "The policy is proportionate to a small, cloud-native, remote-first team in which most authentication is centralized through a single sign-on identity provider protected by multi-factor authentication.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_password_and_secrets_policy_v1.0.docx",
+          "section": "Password and Secrets Policy -> 2. Roles and Responsibilities",
+          "quote": "The policy is proportionate to a small, cloud-native, remote-first team in which most authentication is centralized through a single sign-on identity provider protected by multi-factor authentication."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "36": {
+      "topic": "Secure Coding",
+      "question": "Do you have policies, procedures or standards in place for secure development practices?",
+      "value": "Source code is managed in a version-control platform, and changes require peer pull-request review before merge.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_information_security_policy_v1.0.docx",
+          "section": "9. Endpoint Security -> 13. Change Management and Secure Development",
+          "quote": "Source code is managed in a version-control platform, and changes require peer pull-request review before merge."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "37": {
+      "topic": "Secure Coding",
+      "question": "Do you utilize Secure Coding Principles - (Detailed logging, encrypted credentials, etc.)?",
+      "value": "018 Weak input validation | CC6.6, CC7.2 | Broad injection/logic-bypass risk from untrusted input. | A.14.2.5, A.14.2.9 | Secure coding/validation and acceptance testing insufficient.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "VAPT Report 01.docx",
+          "section": "4. Security Hardening: (part 7)",
+          "quote": "018 Weak input validation | CC6.6, CC7.2 | Broad injection/logic-bypass risk from untrusted input. | A.14.2.5, A.14.2.9 | Secure coding/validation and acceptance testing insufficient."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "38": {
+      "topic": "Vulnerability Management",
+      "question": "Are internal vulnerability scans performed?",
+      "value": "such as Vulnerability Assessment and Penetration Testing (VAPT), Cloud infrastructure and application code security audits, Custom policy development and audit documentation support, Gap analysis and remediation consulting; and",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Master Services Agreement.docx",
+          "section": "Preamble",
+          "quote": "such as Vulnerability Assessment and Penetration Testing (VAPT), Cloud infrastructure and application code security audits, Custom policy development and audit documentation support, Gap analysis and remediation consulting; and"
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "39": {
+      "topic": "Vulnerability Management",
+      "question": "On what cadence are vulnerability scans performed?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:11+00:00"
+    },
+    "40": {
+      "topic": "Vulnerability Management",
+      "question": "What are the documented remediation timelines for critical and high patches?",
+      "value": "Severity: Critical; Remediation Timeline: Within 7 days; Notes: Prioritized over planned work.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
+          "section": "4. Vulnerability Identification -> 6. Remediation Timelines (table)",
+          "quote": "Severity: Critical; Remediation Timeline: Within 7 days; Notes: Prioritized over planned work."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "41": {
+      "topic": "Business Continuity & Disaster Recovery",
+      "question": "What is the process for disaster recovery and backups?",
+      "value": null,
+      "status": "conflict",
+      "evidence": [
+        {
+          "source": "BCP_DR_Plan_Solsphere.docx",
+          "section": "-",
+          "quote": "System / Function: Core Application; Recovery Time Objective (RTO): 2-8 hours; Recovery Point Objective (RPO): 15 mins – 1 Hour; Recovery Strategy: Restore from S3 backup or deploy to an alternate AWS region as necessary."
+        },
+        {
+          "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+          "section": "-",
+          "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
+        }
+      ],
+      "conflict": {
+        "claims": [
+          {
+            "source": "BCP_DR_Plan_Solsphere.docx",
+            "quote": "System / Function: Core Application; Recovery Time Objective (RTO): 2-8 hours; Recovery Point Objective (RPO): 15 mins – 1 Hour; Recovery Strategy: Restore from S3 backup or deploy to an alternate AWS region as necessary.",
+            "value": "{\"geo_redundancy\": \"multi_region\"}"
+          },
+          {
+            "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+            "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above.",
+            "value": "{\"geo_redundancy\": \"single_region\"}"
+          }
+        ],
+        "resolution": null,
+        "resolved_by": null
+      },
+      "history": [],
+      "asked_at": null
+    },
+    "43": {
+      "topic": "Incident Response",
+      "question": "Do you keep a record of security events?",
+      "value": "Audit records that establish attribution, including authentication events, key and secret access, and administrative actions, are retained in accordance with the retention requirements of the Data Classification Policy and the logging arrangements in the Access Control Policy.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_cryptography_policy_v1.0.docx",
+          "section": "9. Integrity, Attribution, and Non-Repudiation -> 10. Retention of Cryptographic and Audit Records",
+          "quote": "Audit records that establish attribution, including authentication events, key and secret access, and administrative actions, are retained in accordance with the retention requirements of the Data Classification Policy and the logging arrangements in the Access Control Policy."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "44": {
+      "topic": "Incident Response",
+      "question": "Do you monitor the security of your wireless networks?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:12+00:00"
+    },
+    "45": {
+      "topic": "Incident Response",
+      "question": "Do you have an incident response plan in place? If yes, describe briefly.",
+      "value": "Regodit AI maintains a documented incident response plan defining severity levels, escalation paths, and response timelines.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 12)",
+          "quote": "Regodit AI maintains a documented incident response plan defining severity levels, escalation paths, and response timelines."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "46": {
+      "topic": "Incident Response",
+      "question": "How often is your Incident Response Plan Tested?(Drop Down)",
+      "value": "Post-incident reviews are conducted for significant events.; Test Applied by the Service Auditor: We obtained the incident response plan and incident records during the audit period.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 12)",
+          "quote": "Post-incident reviews are conducted for significant events.; Test Applied by the Service Auditor: We obtained the incident response plan and incident records during the audit period."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "47": {
+      "topic": "Incident Response",
+      "question": "Do you have a policy requiring prompt notice to third parties regarding information security events affecting your organization?",
+      "value": "We inspected evidence that disclosure of personal information to third parties is limited to authorized service providers under DPA-defined terms, and inspected privacy breach notification procedures.; Test Result: No Exceptions Noted",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 20)",
+          "quote": "We inspected evidence that disclosure of personal information to third parties is limited to authorized service providers under DPA-defined terms, and inspected privacy breach notification procedures.; Test Result: No Exceptions Noted"
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "48": {
+      "topic": "Incident Response",
+      "question": "Regardless of materiality, have you had a security event in the last 5 years?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:12+00:00"
+    },
+    "49": {
+      "topic": "Incident Response",
+      "question": "Do you outsource security functions to third-party providers?",
+      "value": "Solsphere remains accountable for risks arising from outsourced services and must retain sufficient oversight of critical and high-risk vendors.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_Vendor_Risk_Management_Policy.docx",
+          "section": "3. Policy Principles -> 4. Roles and Responsibilities (table)",
+          "quote": "Solsphere remains accountable for risks arising from outsourced services and must retain sufficient oversight of critical and high-risk vendors."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "50": {
+      "topic": "Network & Endpoint Security",
+      "question": "Do you use anti virus software to protect your devices? If yes, describe.",
+      "value": "The company does not deploy a separate commercial endpoint detection and response product; it relies on operating-system native protections, which are verified as part of the annual asset review.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_asset_management_policy_v1.0.docx",
+          "section": "4. Asset Classification -> 5. Endpoint Security",
+          "quote": "The company does not deploy a separate commercial endpoint detection and response product; it relies on operating-system native protections, which are verified as part of the annual asset review."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "51": {
+      "topic": "Network & Endpoint Security",
+      "question": "Will your organization be accessing Client XYZ's network?",
+      "value": "Network access is controlled using cloud-native firewalls configured to restrict inbound traffic.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_information_security_policy_v1.0.docx",
+          "section": "5. Access Control and Authentication -> 8. Network and Infrastructure Security",
+          "quote": "Network access is controlled using cloud-native firewalls configured to restrict inbound traffic."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "52": {
+      "topic": "Network & Endpoint Security",
+      "question": "52.0",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [],
+      "asked_at": "2026-09-05T17:40:12+00:00"
+    },
+    "53": {
+      "topic": "Network & Endpoint Security",
+      "question": "Please list out all authorized personnel, including first and last names and e-mail addresses from your organization that will have access to Client XYZ's assets or network.",
+      "value": "It addresses both internal staff and third-party personnel who have system access, regardless of their location or mode of engagement.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_hr_policy_v1.0.docx",
+          "section": "Human Resource Policy -> 2. Roles and Organizational Responsibilities",
+          "quote": "It addresses both internal staff and third-party personnel who have system access, regardless of their location or mode of engagement."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "54": {
+      "topic": "Network & Endpoint Security",
+      "question": "Please submit a network architecture diagram and details of your endpoint protection measures, including how your organization complies with firewall and DNS security standards when accessing XYZ's networks.",
+      "value": "B2B SaaS network architecture Illustrative reference diagrams — network segmentation and administrative access, annotated for SOC 2 review 1.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "network_architecture_diagrams.pdf",
+          "section": "Page 1 -> Page 2",
+          "quote": "B2B SaaS network architecture Illustrative reference diagrams — network segmentation and administrative access, annotated for SOC 2 review 1."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "55": {
+      "topic": "Asset Management",
+      "question": "Do you keep an inventory of information technology (IT) assets and software?",
+      "value": "The company maintains its asset inventory on its internal compliance platform, which serves as the single record of assets in use.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_asset_management_policy_v1.0.docx",
+          "section": "2. Roles and Responsibilities -> 3. Asset Inventory",
+          "quote": "The company maintains its asset inventory on its internal compliance platform, which serves as the single record of assets in use."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "56": {
+      "topic": "Asset Management",
+      "question": "Does your organization have identity and access controls in place?",
+      "value": "Multi-factor authentication is required across all core systems, including cloud infrastructure consoles, the identity and email provider, and the source-code platform, and for all administrative access.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_password_and_secrets_policy_v1.0.docx",
+          "section": "3. Password Construction -> 7. Credential Storage and Transmission",
+          "quote": "Multi-factor authentication is required across all core systems, including cloud infrastructure consoles, the identity and email provider, and the source-code platform, and for all administrative access."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "57": {
+      "topic": "Asset Management",
+      "question": "Does your organization leverage role-based access control?",
+      "value": "SOC 2 TSC Reference: CC6.3; Trust Criteria: The entity authorizes, modifies, or removes access to data, software, functions, and other protected information assets based on roles, responsibilities, or the system design and changes, giving consideration to the concepts of least privilege and segregation of duties.; Control Activity Specified by the Service Organization: Access rights are assigned, modified, and removed based on confirmed role assignments.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 9)",
+          "quote": "SOC 2 TSC Reference: CC6.3; Trust Criteria: The entity authorizes, modifies, or removes access to data, software, functions, and other protected information assets based on roles, responsibilities, or the system design and changes, giving consideration to the concepts of least privilege and segregation of duties.; Control Activity Specified by the Service Organization: Access rights are assigned, modified, and removed based on confirmed role assignments."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "58": {
+      "topic": "Asset Management",
+      "question": "Do you limit and periodically review user access privileges and controls?",
+      "value": "We inspected evidence of periodic access privilege reviews and communication of identified deficiencies to management, including evidence of corrective action tracking and closure.; Test Result: No Exceptions Noted",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 6)",
+          "quote": "We inspected evidence of periodic access privilege reviews and communication of identified deficiencies to management, including evidence of corrective action tracking and closure.; Test Result: No Exceptions Noted"
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "59": {
+      "topic": "Asset Management",
+      "question": "What is the cadence of your access reviews?(Drop Down)",
+      "value": "Review frequency - At least annually and following a material change or vendor-related incident",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_Vendor_Risk_Management_Policy.docx",
+          "section": "VENDOR RISK MANAGEMENT POLICY -> 2. Scope",
+          "quote": "Review frequency - At least annually and following a material change or vendor-related incident"
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "60": {
+      "topic": "Asset Management",
+      "question": "Does your organization require replay-resistant authentication mechanisms such as OTP or MFA?",
+      "value": "Multi-Factor Authentication (MFA): Enhance security by implementing multi-factor authentication (MFA) as an additional layer of protection for user accounts.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "VAPT Report 01.docx",
+          "section": "4. Disable or Secure Code Generation Features (part 11)",
+          "quote": "Multi-Factor Authentication (MFA): Enhance security by implementing multi-factor authentication (MFA) as an additional layer of protection for user accounts."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "62": {
+      "topic": "Asset Management",
+      "question": "Does your organization enforce the principle of least privilege?",
+      "value": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 7)",
+          "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted"
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "63": {
+      "topic": "Risk Assessment",
+      "question": "Do you conduct information security risk assessments at least annually?",
+      "value": "A risk assessment is conducted at least annually, led by the acting CISO, and is supplemented by third-party vulnerability assessment and penetration testing.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_information_security_policy_v1.0.docx",
+          "section": "2. Roles and Responsibilities -> 4. Information Classification and Handling",
+          "quote": "A risk assessment is conducted at least annually, led by the acting CISO, and is supplemented by third-party vulnerability assessment and penetration testing."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "64": {
+      "topic": "Risk Assessment",
+      "question": "How do you prioritize critical assets for your organization?",
+      "value": "The risk analysis process involves: identification and evaluation of assets; identification of risks; identification of existing controls; assessment of impact and probability; calculation of residual risk values; assignment of risk remediation ownership; and tracking of corrective actions through closure.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "3.5.2 Risk Assessment -> 3.5.5 Communication",
+          "quote": "The risk analysis process involves: identification and evaluation of assets; identification of risks; identification of existing controls; assessment of impact and probability; calculation of residual risk values; assignment of risk remediation ownership; and tracking of corrective actions through closure."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "65": {
+      "topic": "Risk Assessment",
+      "question": "Does your organization conduct penetration testing at least annually?",
+      "value": "Third-party vulnerability assessment and penetration testing, commissioned at least annually and additionally following a major change to the product or infrastructure.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {
+          "source": "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
+          "section": "2. Roles and Responsibilities -> 4. Vulnerability Identification",
+          "quote": "Third-party vulnerability assessment and penetration testing, commissioned at least annually and additionally following a major change to the product or infrastructure."
+        }
+      ],
+      "conflict": null,
+      "history": [],
+      "asked_at": null
+    },
+    "66": {
+      "topic": "Risk Assessment",
+      "question": "Have the findings from the most recent penetration test been remediated?",
+      "value": null,
+      "status": "unknown",
+      "evidence": [],
+      "conflict": null,
+      "history": [
+        {
+          "value": "such as Vulnerability Assessment and Penetration Testing (VAPT), Cloud infrastructure and application code security audits, Custom policy development and audit documentation support, Gap analysis and remediation consulting; and",
+          "status": "verified_from_docs",
+          "evidence": [
+            {
+              "source": "Master Services Agreement.docx",
+              "section": "Preamble",
+              "quote": "such as Vulnerability Assessment and Penetration Testing (VAPT), Cloud infrastructure and application code security audits, Custom policy development and audit documentation support, Gap analysis and remediation consulting; and"
+            }
+          ],
+          "asked_at": null
+        }
+      ],
+      "asked_at": null
     }
   },
   "conflicts": [
@@ -180,6 +1155,15 @@
         "Regodit AI_SOC2_Type_II_Report_Test.docx"
       ],
       "resolved": true
+    },
+    {
+      "field": "41",
+      "description": "BCP_DR_Plan_Solsphere.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'.",
+      "sources": [
+        "BCP_DR_Plan_Solsphere.docx",
+        "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx"
+      ],
+      "resolved": false
     }
   ]
 }
