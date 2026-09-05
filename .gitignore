@@ -5,3 +5,5 @@ __pycache__/
 .gide/
 .DS_Store
 .venv/
+
+.profile.gold.json
