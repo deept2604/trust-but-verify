@@ -1,4 +1,6 @@
 prismtrace-sdk
-openpyxl
+rank_bm25
 python-docx
+openpyxl
 pypdf
+anthropic

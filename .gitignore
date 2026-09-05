@@ -4,3 +4,4 @@ __pycache__/
 .env
 .gide/
 .DS_Store
+.venv/
