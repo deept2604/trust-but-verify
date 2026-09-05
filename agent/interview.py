@@ -1,73 +1,235 @@
-"""Core interview loop: for each questionnaire field, search evidence first,
-only ask the user when the docs don't answer it, then record a tagged fact.
+"""The interview loop.
 
-Conflict detection across sources is NOT in this slice yet — see main.py.
+Per question, in order:
+  1. skip if already answered            (req 5 — never ask twice)
+  2. retrieve, source-diverse            (BM25)
+  3. cross-source conflict check         (req 4)
+  4. ground + verify quote               (req 1 — evidence before asking)
+  5. otherwise ask, with follow-ups      (req 2, req 3)
+  6. doc-vs-user conflict check          (req 4)
+  7. write the fact                      (req 6 — persistent, updatable)
+
+Every step is traced; tracing is best-effort and cannot abort the loop.
 """
-import json
-from pathlib import Path
+import re
 
-from agent import profile_store, retriever
+from agent import conflicts, corpus, grounding, llm, profile_store as store, shapes
+from agent.retriever import Retriever
 from trace.tracer import RegoditTracer
 
-QUESTIONNAIRE_PATH = Path(__file__).resolve().parent.parent / "seed" / "questionnaire_template.json"
+TOP_K = 8
+COVERED_OVERLAP = 0.72  # question-token overlap that counts as a near-duplicate
 
-# Below this keyword-overlap score, we don't trust the search result enough
-# to auto-fill the field — ask the user instead.
-CONFIDENCE_THRESHOLD = 2
-
-
-def load_questionnaire() -> list[dict]:
-    return json.loads(QUESTIONNAIRE_PATH.read_text())
+_STOP = set("""a an the do does is are will have has can did you your our we they this that in on at to
+of for and or with any all as be by if it its from into not no than then there what which who how why
+when where organization organizations company please provide""".split())
 
 
-def run_field(tracer: RegoditTracer, profile: dict, item: dict, ask_fn) -> None:
-    field, question, query = item["field"], item["question"], item["search_query"]
-
-    if profile_store.get_fact(profile, field):
-        return  # never ask the same question twice
-
-    with tracer.step("tool_call", f"search: {field}", tool_name="retriever.search", input_summary=query) as rec:
-        hits = retriever.search(query)
-        rec["output_summary"] = f"{len(hits)} chunk(s), top source(s): " + ", ".join(h.source for h in hits[:2])
-
-    top_hit = hits[0] if hits else None
-    best_score = retriever._score(query, top_hit.text) if top_hit else 0
-
-    if top_hit and best_score >= CONFIDENCE_THRESHOLD:
-        with tracer.step("reasoning", f"auto-fill from evidence: {field}") as rec:
-            profile_store.set_fact(
-                profile,
-                field,
-                value=top_hit.text,
-                status=profile_store.VERIFIED,
-                evidence=[{"source": top_hit.source, "quote": top_hit.text}],
-            )
-            rec["output_summary"] = f"verified_from_docs, source={top_hit.source}"
-        print(f"\n[{field}] VERIFIED FROM DOCS ({top_hit.source}):\n  \"{top_hit.text}\"")
-        return
-
-    print(f"\n[{field}] {question}")
-    if top_hit:
-        print(f"  (closest doc match, source={top_hit.source}, not confident enough to auto-fill:)")
-        print(f"  \"{top_hit.text}\"")
-
-    with tracer.step("tool_call", f"ask_user: {field}", tool_name="ask_fn", input_summary=question) as rec:
-        answer = ask_fn(question)
-        rec["output_summary"] = answer
-
-    with tracer.step("reasoning", f"record user answer: {field}") as rec:
-        profile_store.set_fact(profile, field, value=answer, status=profile_store.CONFIRMED, evidence=[])
-        rec["output_summary"] = "confirmed_by_user"
+def _tokens(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", text.lower()) if w not in _STOP and len(w) > 2}
 
 
-def run_interview(ask_fn=input) -> dict:
+def find_covered(profile: dict, card: dict) -> tuple[str, dict] | None:
+    """Requirement 6: spot a near-duplicate of an already-answered question."""
+    mine = _tokens(card["question"])
+    if not mine:
+        return None
+    best = None
+    for qid, fact in profile["facts"].items():
+        if qid == str(card["question_id"]) or fact.get("status") not in (
+            store.VERIFIED, store.CONFIRMED
+        ):
+            continue
+        theirs = _tokens(fact.get("question", ""))
+        if not theirs:
+            continue
+        overlap = len(mine & theirs) / len(mine | theirs)
+        if overlap >= COVERED_OVERLAP and (best is None or overlap > best[0]):
+            best = (overlap, qid, fact)
+    return (best[1], best[2]) if best else None
+
+
+def _print_evidence(evidence: list[dict]) -> None:
+    for e in evidence:
+        print(f"    source : {e['source']} — {e['section']}")
+        quote = e["quote"]
+        print(f"    quote  : \"{quote[:300]}{'...' if len(quote) > 300 else ''}\"")
+
+
+def _ask_with_shape(ask_fn, card: dict, prompt: str) -> tuple[str, bool]:
+    """Ask, re-asking until the answer fits expected_answer_shape.
+
+    Returns (answer, usable). usable=False means the person told us they don't
+    know, or never produced an answer of the right shape — either way the fact
+    is Unknown-needs-confirmation, not a confirmed user answer.
+    """
+    shape = card.get("expected_answer_shape", "text")
+    answer = ask_fn(prompt)
+    if shapes.is_disclaimer(answer):
+        return answer, False
+    for _ in range(shapes.MAX_FOLLOW_UPS):
+        ok, follow_up = shapes.validate(shape, answer)
+        if ok:
+            return answer, True
+        print(f"    ↳ follow-up ({shape}): {follow_up}")
+        answer = ask_fn(follow_up)
+        if shapes.is_disclaimer(answer):
+            return answer, False
+    return answer, shapes.validate(shape, answer)[0]
+
+
+def run_question(tracer, backend, retriever, profile, card, ask_fn) -> dict:
+    qid = card["question_id"]
+
+    if store.is_answered(profile, qid):
+        return profile["facts"][str(qid)]
+
+    with tracer.step("tool_call", f"search:Q{qid}", tool_name="bm25.search",
+                     input_summary=card["question"]) as rec:
+        hits = retriever.search_diverse(retriever.build_query(card), top_k=TOP_K)
+        rec["output_summary"] = (
+            f"{len(hits)} chunks from {len({h.source for h in hits})} source(s): "
+            + ", ".join(dict.fromkeys(h.source for h in hits))[:200]
+        )
+
+    # ---- 3. cross-source conflict -----------------------------------------
+    with tracer.step("reasoning", f"conflict_check:cross_source:Q{qid}") as rec:
+        conflict = conflicts.cross_source(backend, card, hits)
+        rec["output_summary"] = conflict.description if conflict else "no cross-source conflict"
+
+    if conflict:
+        print(f"\n[Q{qid}] ⚠️  CONFLICT BETWEEN SOURCES")
+        print(f"    {conflict.description}")
+        for claim in conflict.claims:
+            print(f"    · {claim['source']}: \"{claim['quote'][:200]}\"")
+        store.set_fact(profile, card, None, store.CONFLICT,
+                       evidence=[{"source": c["source"], "section": "-", "quote": c["quote"]}
+                                 for c in conflict.claims],
+                       conflict={"claims": conflict.claims, "resolution": None, "resolved_by": None})
+        store.record_conflict(profile, conflict)
+
+        with tracer.step("ask_user", f"resolve_conflict:Q{qid}") as rec:
+            answer, usable = _ask_with_shape(
+                ask_fn, card,
+                f"[Q{qid}] {card['question']}\n"
+                f"    Sources disagree (above). Which is correct for the questionnaire?")
+            rec["output_summary"] = answer
+        if not usable:
+            print("    ↳ left as unknown — needs confirmation (conflict stays on record)")
+            return profile["facts"][str(qid)]
+        fact = store.resolve_conflict(
+            profile, qid, answer,
+            f"User resolved conflict: {conflict.description} -> {answer}")
+        print(f"    ✔ resolved → confirmed_by_user")
+        return fact
+
+    # ---- 4. ground from docs ----------------------------------------------
+    with tracer.step("reasoning", f"ground:Q{qid}", tool_name=backend.name) as rec:
+        result = grounding.ground_question(backend, card, hits)
+        rec["output_summary"] = (f"{result.status} conf={result.confidence} "
+                                 f"quote_verified={result.quote_verified} :: {result.reason[:120]}")
+
+    if result.status == store.VERIFIED:
+        print(f"\n[Q{qid}] ✅ VERIFIED FROM DOCS (confidence {result.confidence})")
+        print(f"    {result.value}")
+        _print_evidence(result.evidence)
+        return store.set_fact(profile, card, result.value, store.VERIFIED, result.evidence)
+
+    # ---- 5. ask the user ---------------------------------------------------
+    print(f"\n[Q{qid}] {card['question']}")
+    print(f"    (not answered by the docs — {result.reason})")
+
+    covered = find_covered(profile, card)
+    if covered:
+        prior_id, prior = covered
+        print(f"    ↳ this looks already covered by Q{prior_id}: \"{str(prior['value'])[:160]}\"")
+        with tracer.step("ask_user", f"reuse_check:Q{qid}") as rec:
+            reuse = ask_fn(f"    Reuse the answer from Q{prior_id}? [Y/n]")
+            rec["output_summary"] = reuse
+        if not re.match(r"^\s*n", reuse or "", re.I):
+            print(f"    ✔ reused from Q{prior_id} (not re-asked)")
+            return store.set_fact(profile, card, prior["value"], store.CONFIRMED,
+                                  evidence=prior.get("evidence", []), asked=False)
+
+    if result.evidence:
+        print("    closest doc match (not confident enough to auto-fill):")
+        _print_evidence(result.evidence)
+
+    with tracer.step("ask_user", f"ask:Q{qid}") as rec:
+        answer, usable = _ask_with_shape(ask_fn, card, "    Your answer:")
+        rec["output_summary"] = answer + ("" if usable else "  [not usable -> unknown]")
+
+    if not usable:
+        print("    ↳ recorded as unknown — needs confirmation")
+        return store.set_fact(profile, card, None, store.UNKNOWN,
+                              evidence=result.evidence, asked=True)
+
+    # ---- 6. doc-vs-user conflict ------------------------------------------
+    with tracer.step("reasoning", f"conflict_check:doc_vs_user:Q{qid}") as rec:
+        user_conflict = conflicts.doc_vs_user(backend, card, answer, hits)
+        rec["output_summary"] = user_conflict.description if user_conflict else "consistent with docs"
+
+    if user_conflict:
+        print(f"    ⚠️  CONFLICT: {user_conflict.description}")
+        for claim in user_conflict.claims:
+            print(f"    · {claim['source']}: \"{claim['quote'][:200]}\"")
+        store.set_fact(profile, card, answer, store.CONFLICT,
+                       evidence=[{"source": c["source"], "section": "-", "quote": c["quote"]}
+                                 for c in user_conflict.claims if c["source"] != "user"],
+                       conflict={"claims": user_conflict.claims, "resolution": None,
+                                 "resolved_by": None},
+                       asked=True)
+        store.record_conflict(profile, user_conflict)
+        with tracer.step("ask_user", f"resolve_conflict:Q{qid}") as rec:
+            final, final_usable = _ask_with_shape(
+                ask_fn, card,
+                "    The documents say otherwise. What should go in the questionnaire?")
+            rec["output_summary"] = final
+        if not final_usable:
+            print("    ↳ left as unknown — needs confirmation (conflict stays on record)")
+            return profile["facts"][str(qid)]
+        fact = store.resolve_conflict(
+            profile, qid, final,
+            f"User resolved doc-vs-user conflict: {user_conflict.description} -> {final}")
+        print(f"    ✔ resolved → confirmed_by_user")
+        return fact
+
+    return store.set_fact(profile, card, answer, store.CONFIRMED, asked=True)
+
+
+def run_interview(ask_fn=input, only=None, force_offline=False, limit=None) -> dict:
     tracer = RegoditTracer()
-    profile = profile_store.load()
-    questionnaire = load_questionnaire()
+    backend = llm.get_backend(force_offline=force_offline)
+    retriever = Retriever.load()
+    cards, cards_real = corpus.load_cards()
+    profile = store.load()
 
-    for item in questionnaire:
-        run_field(tracer, profile, item, ask_fn)
+    print(f"[corpus] {corpus.describe()}")
+    print(f"[llm]    backend = {backend.name}\n")
 
-    profile_store.save(profile)
-    tracer.submit()
+    if only:
+        # Preserve the caller's order — a rehearsed demo depends on it.
+        by_id = {str(c["question_id"]): c for c in cards}
+        missing = [q for q in only if str(q) not in by_id]
+        if missing:
+            print(f"[interview] warning: no such question id(s): {missing}")
+        cards = [by_id[str(q)] for q in only if str(q) in by_id]
+    if limit:
+        cards = cards[:limit]
+
+    try:
+        for card in cards:
+            try:
+                run_question(tracer, backend, retriever, profile, card, ask_fn)
+            except (KeyboardInterrupt, EOFError):
+                raise
+            except Exception as e:
+                # One bad question must not lose the other 65.
+                print(f"\n[Q{card['question_id']}] ERROR ({type(e).__name__}: {e}) — "
+                      f"recorded as unknown, continuing.")
+                store.set_fact(profile, card, None, store.UNKNOWN)
+    finally:
+        store.save(profile)
+        tracer.submit()
+
     return profile

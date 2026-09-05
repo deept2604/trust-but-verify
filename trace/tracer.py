@@ -47,10 +47,17 @@ class RegoditTracer:
         project_id = os.environ.get("PRISMTRACE_PROJECT_ID")
         host = os.environ.get("PRISMTRACE_HOST")
         if api_key and project_id:
-            from prismtrace import PRISMtrace
-            from prismtrace._config import resolve_host
+            try:
+                from prismtrace import PRISMtrace
+                from prismtrace._config import resolve_host
 
-            self._client = PRISMtrace(api_key=api_key, project_id=project_id, host=resolve_host(host))
+                self._client = PRISMtrace(
+                    api_key=api_key, project_id=project_id, host=resolve_host(host)
+                )
+            except Exception as e:  # SDK missing, import error, bad host, ...
+                self._client = None
+                print(f"[tracer] PRISM init failed ({type(e).__name__}: {e}); "
+                      f"local tracing only.")
         else:
             print(
                 "[tracer] PRISMTRACE_API_KEY / PRISMTRACE_PROJECT_ID not set — "
@@ -70,22 +77,36 @@ class RegoditTracer:
             record["output_summary"] = f"error: {e}"
             raise
         finally:
-            record["duration_ms"] = int((time.perf_counter() - start) * 1000)
-            self.steps.append(record)
+            try:
+                record["duration_ms"] = int((time.perf_counter() - start) * 1000)
+                self.steps.append(record)
+            except Exception as e:
+                print(f"[tracer] step bookkeeping failed ({type(e).__name__}: {e}); continuing.")
             self._append_local(record)
 
     def _append_local(self, record: dict) -> None:
-        with TRACE_LOG_PATH.open("a") as f:
-            f.write(json.dumps({"conversation_id": self.conversation_id, **record}) + "\n")
+        try:
+            TRACE_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with TRACE_LOG_PATH.open("a") as f:
+                f.write(json.dumps(
+                    {"conversation_id": self.conversation_id, **record}, default=str
+                ) + "\n")
+        except Exception as e:
+            print(f"[tracer] local trace write failed ({type(e).__name__}: {e}); continuing.")
 
     def submit(self, final_status: str = "success") -> None:
+        """Best-effort. A tracing failure must never take down the demo."""
         if not self._client:
             return
-        result = self._client.submit_trajectory(
-            steps=self.steps,
-            agent_name=self.agent_name,
-            conversation_id=self.conversation_id,
-            final_status=final_status,
-        )
-        if result:
-            print(f"[tracer] trajectory submitted to PRISM: {result.get('id', result)}")
+        try:
+            result = self._client.submit_trajectory(
+                steps=self.steps,
+                agent_name=self.agent_name,
+                conversation_id=self.conversation_id,
+                final_status=final_status,
+            )
+            if result:
+                print(f"[tracer] trajectory submitted to PRISM: {result.get('id', result)}")
+        except Exception as e:
+            print(f"[tracer] PRISM submit failed ({type(e).__name__}: {e}); "
+                  f"local trace at {TRACE_LOG_PATH} is intact.")

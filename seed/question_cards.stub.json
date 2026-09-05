@@ -1,0 +1,1716 @@
+[
+  {
+    "question_id": "1",
+    "topic": "Governance",
+    "question": "Does your organization have a formal Information Security Program established?",
+    "keywords": [
+      "formal",
+      "information",
+      "security",
+      "program",
+      "established",
+      "governance"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "2",
+    "topic": "Governance",
+    "question": "Does your organization have a published set of Information Security policies, standards and procedures?",
+    "keywords": [
+      "published",
+      "set",
+      "information",
+      "security",
+      "policies",
+      "standards",
+      "procedures",
+      "governance"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "3",
+    "topic": "Governance",
+    "question": "Does your organization have a public information security policy?",
+    "keywords": [
+      "public",
+      "information",
+      "security",
+      "policy",
+      "governance"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "4",
+    "topic": "Governance",
+    "question": "Does your organization document role descriptions including relevant cybersecurity & data protection responsibilities?",
+    "keywords": [
+      "document",
+      "role",
+      "descriptions",
+      "relevant",
+      "cybersecurity",
+      "data",
+      "protection",
+      "responsibilities",
+      "governance"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "5",
+    "topic": "Governance",
+    "question": "Is there a procedure in place for overseeing cybersecurity and data protection controls, that includes how issues are escalated to leadership?",
+    "keywords": [
+      "procedure",
+      "overseeing",
+      "cybersecurity",
+      "data",
+      "protection",
+      "controls",
+      "issues",
+      "escalated",
+      "leadership",
+      "governance"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "6",
+    "topic": "Third-Party Risk Management",
+    "question": "Will you be using any contractors or sub-contractors to complete the engagement with Client XYZ?",
+    "keywords": [
+      "contractors",
+      "sub-contractors",
+      "complete",
+      "engagement",
+      "client",
+      "xyz",
+      "third-party",
+      "risk",
+      "management"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "7",
+    "topic": "Third-Party Risk Management",
+    "question": "Do you have a third-party risk management program/policy in place?",
+    "keywords": [
+      "third-party",
+      "risk",
+      "management",
+      "program",
+      "policy"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "8",
+    "topic": "Third-Party Risk Management",
+    "question": "Please attach your Third-Party Risk Management Policy.",
+    "keywords": [
+      "attach",
+      "third-party",
+      "risk",
+      "management",
+      "policy"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "9",
+    "topic": "Third-Party Risk Management",
+    "question": "Does your third-party risk management program include supply chain protections?",
+    "keywords": [
+      "third-party",
+      "risk",
+      "management",
+      "program",
+      "supply",
+      "chain",
+      "protections"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "10",
+    "topic": "Third-Party Risk Management",
+    "question": "Do your vendor and subcontractor agreements include clauses requiring adherence to cybersecurity and data privacy standards, and do these requirements flow down to all applicable subcontractors and suppliers?",
+    "keywords": [
+      "vendor",
+      "subcontractor",
+      "agreements",
+      "clauses",
+      "requiring",
+      "adherence",
+      "cybersecurity",
+      "data",
+      "privacy",
+      "standards",
+      "requirements",
+      "flow",
+      "down",
+      "applicable",
+      "subcontractors",
+      "suppliers",
+      "third-party",
+      "risk",
+      "management"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "11",
+    "topic": "Security Awareness & Training",
+    "question": "Do you provide security awareness training at onboarding and at least annually thereafter for all personnel including contractors?",
+    "keywords": [
+      "security",
+      "awareness",
+      "training",
+      "onboarding",
+      "least",
+      "annually",
+      "thereafter",
+      "personnel",
+      "contractors",
+      "&",
+      "annual"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "12",
+    "topic": "Security Awareness & Training",
+    "question": "How frequently are employees trained on policies in your organization?",
+    "keywords": [
+      "frequently",
+      "employees",
+      "trained",
+      "policies",
+      "security",
+      "awareness",
+      "&",
+      "training"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "enum"
+  },
+  {
+    "question_id": "13",
+    "topic": "Security Awareness & Training",
+    "question": "Does your organization provide role based security awareness training at least annually?",
+    "keywords": [
+      "role",
+      "based",
+      "security",
+      "awareness",
+      "training",
+      "least",
+      "annually",
+      "&",
+      "onboarding",
+      "annual"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "14",
+    "topic": "Privacy",
+    "question": "Does your organization have privacy controls and or Data Privacy program in place?",
+    "keywords": [
+      "privacy",
+      "controls",
+      "data",
+      "program"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "15",
+    "topic": "Privacy",
+    "question": "Will your personnel or your product require access to sensitive data (i.e PII, PI, PHI) to complete the engagement with Regodit?",
+    "keywords": [
+      "personnel",
+      "product",
+      "require",
+      "access",
+      "sensitive",
+      "data",
+      "pii",
+      "phi",
+      "complete",
+      "engagement",
+      "regodit",
+      "privacy"
+    ],
+    "acronym_expansions": {
+      "PII": "personally identifiable information",
+      "PHI": "protected health information"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "16",
+    "topic": "Privacy",
+    "question": "Please provide a copy of your data retention schedule and secure disposal procedures",
+    "keywords": [
+      "copy",
+      "data",
+      "retention",
+      "schedule",
+      "secure",
+      "disposal",
+      "procedures",
+      "privacy",
+      "deletion",
+      "retain"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "17",
+    "topic": "Privacy",
+    "question": "Do you have a privacy policy in place? If so, please provide the attachment or URL.",
+    "keywords": [
+      "privacy",
+      "policy",
+      "attachment",
+      "url"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "18",
+    "topic": "Privacy",
+    "question": "Does your organization ensure privacy requirements are extended to contractors and service providers through contractual agreements, and that roles and responsibilities concerning data privacy are clearly understood and documented?",
+    "keywords": [
+      "ensure",
+      "privacy",
+      "requirements",
+      "extended",
+      "contractors",
+      "service",
+      "providers",
+      "through",
+      "contractual",
+      "agreements",
+      "roles",
+      "responsibilities",
+      "concerning",
+      "data",
+      "clearly",
+      "understood",
+      "documented"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "19",
+    "topic": "Data Security",
+    "question": "Do you, or any third party you use to deliver services to Client XYZ, store sensitive information outside the United States? If so, where?",
+    "keywords": [
+      "third",
+      "party",
+      "deliver",
+      "services",
+      "client",
+      "xyz",
+      "store",
+      "sensitive",
+      "information",
+      "outside",
+      "united",
+      "states",
+      "data",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "20",
+    "topic": "Data Security",
+    "question": "Do you require data-at-rest encryption for sensitive data?",
+    "keywords": [
+      "require",
+      "data-at-rest",
+      "encryption",
+      "sensitive",
+      "data",
+      "security",
+      "aes",
+      "tls",
+      "at rest",
+      "in transit",
+      "cryptography"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "21",
+    "topic": "Data Security",
+    "question": "Do you require data-in-transit encryption for sensitive data? If so, please describe the encryption protocols used.",
+    "keywords": [
+      "require",
+      "data-in-transit",
+      "encryption",
+      "sensitive",
+      "data",
+      "describe",
+      "protocols",
+      "security",
+      "aes",
+      "tls",
+      "at rest",
+      "in transit",
+      "cryptography"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "22",
+    "topic": "Data Security",
+    "question": "Will Regodit data be stored on site, in a data center, or by a third party?",
+    "keywords": [
+      "regodit",
+      "data",
+      "stored",
+      "site",
+      "center",
+      "third",
+      "party",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "23",
+    "topic": "Data Security",
+    "question": "Do you have data retention policies and procedures for the secure disposal of information?",
+    "keywords": [
+      "data",
+      "retention",
+      "policies",
+      "procedures",
+      "secure",
+      "disposal",
+      "information",
+      "security",
+      "deletion",
+      "retain",
+      "schedule"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "24",
+    "topic": "Data Security",
+    "question": "If providing a product or SaaS platform that will access, store, or process Client XYZ data, are you able to provide applicable data flow diagrams showing how Regodit's data will flow through the tool upon request?",
+    "keywords": [
+      "providing",
+      "product",
+      "saas",
+      "platform",
+      "access",
+      "store",
+      "process",
+      "client",
+      "xyz",
+      "data",
+      "able",
+      "applicable",
+      "flow",
+      "diagrams",
+      "showing",
+      "regodit",
+      "through",
+      "tool",
+      "upon",
+      "request",
+      "security"
+    ],
+    "acronym_expansions": {
+      "SaaS": "software as a service"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "25",
+    "topic": "Physical Security",
+    "question": "Is there a policy in place for physical security requirements for your business?",
+    "keywords": [
+      "policy",
+      "physical",
+      "security",
+      "requirements",
+      "business"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "26",
+    "topic": "Physical Security",
+    "question": "Do you require physical access to any Client XYZ locations to complete your engagement?",
+    "keywords": [
+      "require",
+      "physical",
+      "access",
+      "client",
+      "xyz",
+      "locations",
+      "complete",
+      "engagement",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "27",
+    "topic": "Physical Security",
+    "question": "Are you willing to accept and acknowledge the expectations outlined in Client XYZ's Visitor Management document?",
+    "keywords": [
+      "willing",
+      "accept",
+      "acknowledge",
+      "expectations",
+      "outlined",
+      "client",
+      "xyz",
+      "visitor",
+      "management",
+      "document",
+      "physical",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "28",
+    "topic": "Physical Security",
+    "question": "Does your organization have procedures in place to track assets that are brought onto Client XYZ sites?",
+    "keywords": [
+      "procedures",
+      "track",
+      "assets",
+      "brought",
+      "onto",
+      "client",
+      "xyz",
+      "sites",
+      "physical",
+      "security",
+      "inventory",
+      "asset",
+      "hardware",
+      "software"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "29",
+    "topic": "Physical Security",
+    "question": "Can you provide your organization's data protection policy, including evidence of physical safeguards for devices used onsite if requested?",
+    "keywords": [
+      "data",
+      "protection",
+      "policy",
+      "evidence",
+      "physical",
+      "safeguards",
+      "devices",
+      "onsite",
+      "requested",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "30",
+    "topic": "Web Application Security",
+    "question": "Will Client XYZ be using a web application provided by you?",
+    "keywords": [
+      "client",
+      "xyz",
+      "web",
+      "application",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "31",
+    "topic": "Web Application Security",
+    "question": "What is the name of your web application?",
+    "keywords": [
+      "name",
+      "web",
+      "application",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "32",
+    "topic": "Web Application Security",
+    "question": "What is the function/purpose of your web application?",
+    "keywords": [
+      "function",
+      "purpose",
+      "web",
+      "application",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "33",
+    "topic": "Web Application Security",
+    "question": "How do you report application security vulnerabilities?",
+    "keywords": [
+      "report",
+      "application",
+      "security",
+      "vulnerabilities",
+      "web"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "34",
+    "topic": "Web Application Security",
+    "question": "Does your web application have an SSL/TLS certificate?",
+    "keywords": [
+      "web",
+      "application",
+      "ssl",
+      "tls",
+      "certificate",
+      "security"
+    ],
+    "acronym_expansions": {
+      "SSL": "secure sockets layer",
+      "TLS": "transport layer security"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "35",
+    "topic": "Web Application Security",
+    "question": "Does your application offer single sign-on (SSO) or are there plans to implement/offer SSO in the near future? If plans to implement in near future, include an implementation date in your justification.",
+    "keywords": [
+      "application",
+      "offer",
+      "single",
+      "sign-on",
+      "sso",
+      "plans",
+      "implement",
+      "near",
+      "future",
+      "implementation",
+      "date",
+      "justification",
+      "web",
+      "security"
+    ],
+    "acronym_expansions": {
+      "SSO": "single sign-on"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "36",
+    "topic": "Secure Coding",
+    "question": "Do you have policies, procedures or standards in place for secure development practices?",
+    "keywords": [
+      "policies",
+      "procedures",
+      "standards",
+      "secure",
+      "development",
+      "practices",
+      "coding"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "37",
+    "topic": "Secure Coding",
+    "question": "Do you utilize Secure Coding Principles - (Detailed logging, encrypted credentials, etc.)?",
+    "keywords": [
+      "utilize",
+      "secure",
+      "coding",
+      "principles",
+      "detailed",
+      "logging",
+      "encrypted",
+      "credentials",
+      "etc"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "38",
+    "topic": "Vulnerability Management",
+    "question": "Are internal vulnerability scans performed?",
+    "keywords": [
+      "internal",
+      "vulnerability",
+      "scans",
+      "performed",
+      "management",
+      "scanning",
+      "dependabot",
+      "automated"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "39",
+    "topic": "Vulnerability Management",
+    "question": "On what cadence are vulnerability scans performed?",
+    "keywords": [
+      "cadence",
+      "vulnerability",
+      "scans",
+      "performed",
+      "management",
+      "annually",
+      "quarterly",
+      "frequency",
+      "periodic",
+      "scanning",
+      "dependabot",
+      "automated"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "enum"
+  },
+  {
+    "question_id": "40",
+    "topic": "Vulnerability Management",
+    "question": "What are the documented remediation timelines for critical and high patches?",
+    "keywords": [
+      "documented",
+      "remediation",
+      "timelines",
+      "critical",
+      "high",
+      "patches",
+      "vulnerability",
+      "management"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "number+unit"
+  },
+  {
+    "question_id": "41",
+    "topic": "Business Continuity & Disaster Recovery",
+    "question": "What is the process for disaster recovery and backups?",
+    "keywords": [
+      "process",
+      "disaster",
+      "recovery",
+      "backups",
+      "business",
+      "continuity",
+      "&",
+      "dr",
+      "resilience",
+      "region",
+      "failover",
+      "zonal",
+      "backup",
+      "restore",
+      "rto",
+      "rpo"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "42",
+    "topic": "Business Continuity & Disaster Recovery",
+    "question": "Please provide a copy of your BC/DR policy for review.",
+    "keywords": [
+      "copy",
+      "policy",
+      "review",
+      "business",
+      "continuity",
+      "&",
+      "disaster",
+      "recovery"
+    ],
+    "acronym_expansions": {
+      "BC/DR": "business continuity disaster recovery",
+      "DR": "disaster recovery"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "43",
+    "topic": "Incident Response",
+    "question": "Do you keep a record of security events?",
+    "keywords": [
+      "keep",
+      "record",
+      "security",
+      "events",
+      "incident",
+      "response"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "44",
+    "topic": "Incident Response",
+    "question": "Do you monitor the security of your wireless networks?",
+    "keywords": [
+      "monitor",
+      "security",
+      "wireless",
+      "networks",
+      "incident",
+      "response"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "45",
+    "topic": "Incident Response",
+    "question": "Do you have an incident response plan in place? If yes, describe briefly.",
+    "keywords": [
+      "incident",
+      "response",
+      "plan",
+      "yes",
+      "describe",
+      "briefly",
+      "breach",
+      "sev",
+      "irt",
+      "notification"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "46",
+    "topic": "Incident Response",
+    "question": "How often is your Incident Response Plan Tested?(Drop Down)",
+    "keywords": [
+      "often",
+      "incident",
+      "response",
+      "plan",
+      "tested",
+      "drop",
+      "down",
+      "breach",
+      "sev",
+      "irt",
+      "notification"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "enum"
+  },
+  {
+    "question_id": "47",
+    "topic": "Incident Response",
+    "question": "Do you have a policy requiring prompt notice to third parties regarding information security events affecting your organization?",
+    "keywords": [
+      "policy",
+      "requiring",
+      "prompt",
+      "notice",
+      "third",
+      "parties",
+      "regarding",
+      "information",
+      "security",
+      "events",
+      "affecting",
+      "incident",
+      "response"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "48",
+    "topic": "Incident Response",
+    "question": "Regardless of materiality, have you had a security event in the last 5 years?",
+    "keywords": [
+      "regardless",
+      "materiality",
+      "had",
+      "security",
+      "event",
+      "last",
+      "years",
+      "incident",
+      "response"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "49",
+    "topic": "Incident Response",
+    "question": "Do you outsource security functions to third-party providers?",
+    "keywords": [
+      "outsource",
+      "security",
+      "functions",
+      "third-party",
+      "providers",
+      "incident",
+      "response"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "50",
+    "topic": "Network & Endpoint Security",
+    "question": "Do you use anti virus software to protect your devices? If yes, describe.",
+    "keywords": [
+      "anti",
+      "virus",
+      "software",
+      "protect",
+      "devices",
+      "yes",
+      "describe",
+      "network",
+      "&",
+      "endpoint",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "51",
+    "topic": "Network & Endpoint Security",
+    "question": "Will your organization be accessing Client XYZ's network?",
+    "keywords": [
+      "accessing",
+      "client",
+      "xyz",
+      "network",
+      "&",
+      "endpoint",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "52",
+    "topic": "Network & Endpoint Security",
+    "question": "52.0",
+    "keywords": [
+      "network",
+      "&",
+      "endpoint",
+      "security"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "53",
+    "topic": "Network & Endpoint Security",
+    "question": "Please list out all authorized personnel, including first and last names and e-mail addresses from your organization that will have access to Client XYZ's assets or network.",
+    "keywords": [
+      "authorized",
+      "personnel",
+      "first",
+      "last",
+      "names",
+      "e-mail",
+      "addresses",
+      "access",
+      "client",
+      "xyz",
+      "assets",
+      "network",
+      "&",
+      "endpoint",
+      "security",
+      "inventory",
+      "asset",
+      "hardware",
+      "software"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "list"
+  },
+  {
+    "question_id": "54",
+    "topic": "Network & Endpoint Security",
+    "question": "Please submit a network architecture diagram and details of your endpoint protection measures, including how your organization complies with firewall and DNS security standards when accessing XYZ's networks.",
+    "keywords": [
+      "submit",
+      "network",
+      "architecture",
+      "diagram",
+      "details",
+      "endpoint",
+      "protection",
+      "measures",
+      "complies",
+      "firewall",
+      "dns",
+      "security",
+      "standards",
+      "accessing",
+      "xyz",
+      "networks",
+      "&"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "55",
+    "topic": "Asset Management",
+    "question": "Do you keep an inventory of information technology (IT) assets and software?",
+    "keywords": [
+      "keep",
+      "inventory",
+      "information",
+      "technology",
+      "assets",
+      "software",
+      "asset",
+      "management",
+      "hardware"
+    ],
+    "acronym_expansions": {
+      "IT": "information technology"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "56",
+    "topic": "Asset Management",
+    "question": "Does your organization have identity and access controls in place?",
+    "keywords": [
+      "identity",
+      "access",
+      "controls",
+      "asset",
+      "management"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "57",
+    "topic": "Asset Management",
+    "question": "Does your organization leverage role-based access control?",
+    "keywords": [
+      "leverage",
+      "role-based",
+      "access",
+      "control",
+      "asset",
+      "management"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "58",
+    "topic": "Asset Management",
+    "question": "Do you limit and periodically review user access privileges and controls?",
+    "keywords": [
+      "limit",
+      "periodically",
+      "review",
+      "user",
+      "access",
+      "privileges",
+      "controls",
+      "asset",
+      "management"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "59",
+    "topic": "Asset Management",
+    "question": "What is the cadence of your access reviews?(Drop Down)",
+    "keywords": [
+      "cadence",
+      "access",
+      "reviews",
+      "drop",
+      "down",
+      "asset",
+      "management",
+      "annually",
+      "quarterly",
+      "frequency",
+      "periodic",
+      "review",
+      "recertification",
+      "privileges",
+      "entitlement"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "enum"
+  },
+  {
+    "question_id": "60",
+    "topic": "Asset Management",
+    "question": "Does your organization require replay-resistant authentication mechanisms such as OTP or MFA?",
+    "keywords": [
+      "require",
+      "replay-resistant",
+      "authentication",
+      "mechanisms",
+      "such",
+      "otp",
+      "mfa",
+      "asset",
+      "management"
+    ],
+    "acronym_expansions": {
+      "MFA": "multi-factor authentication",
+      "OTP": "one-time password"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "61",
+    "topic": "Asset Management",
+    "question": "Are the external authenticators in use, NIST compliant?",
+    "keywords": [
+      "external",
+      "authenticators",
+      "nist",
+      "compliant",
+      "asset",
+      "management",
+      "password",
+      "mfa",
+      "800-63b",
+      "rotation",
+      "complexity",
+      "standard",
+      "requirement"
+    ],
+    "acronym_expansions": {
+      "NIST": "national institute of standards and technology"
+    },
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "62",
+    "topic": "Asset Management",
+    "question": "Does your organization enforce the principle of least privilege?",
+    "keywords": [
+      "enforce",
+      "principle",
+      "least",
+      "privilege",
+      "asset",
+      "management"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "63",
+    "topic": "Risk Assessment",
+    "question": "Do you conduct information security risk assessments at least annually?",
+    "keywords": [
+      "conduct",
+      "information",
+      "security",
+      "risk",
+      "assessments",
+      "least",
+      "annually",
+      "assessment"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "64",
+    "topic": "Risk Assessment",
+    "question": "How do you prioritize critical assets for your organization?",
+    "keywords": [
+      "prioritize",
+      "critical",
+      "assets",
+      "risk",
+      "assessment",
+      "inventory",
+      "asset",
+      "hardware",
+      "software"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "text"
+  },
+  {
+    "question_id": "65",
+    "topic": "Risk Assessment",
+    "question": "Does your organization conduct penetration testing at least annually?",
+    "keywords": [
+      "conduct",
+      "penetration",
+      "testing",
+      "least",
+      "annually",
+      "risk",
+      "assessment",
+      "vapt",
+      "pentest",
+      "vulnerability assessment",
+      "security testing"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  },
+  {
+    "question_id": "66",
+    "topic": "Risk Assessment",
+    "question": "Have the findings from the most recent penetration test been remediated?",
+    "keywords": [
+      "findings",
+      "most",
+      "recent",
+      "penetration",
+      "test",
+      "remediated",
+      "risk",
+      "assessment",
+      "vulnerability",
+      "severity",
+      "critical",
+      "high",
+      "cvss",
+      "open",
+      "vapt",
+      "pentest",
+      "vulnerability assessment",
+      "security testing",
+      "closed",
+      "resolved",
+      "fixed",
+      "status",
+      "finding",
+      "exception"
+    ],
+    "acronym_expansions": {},
+    "expected_doc_types": [
+      "policy",
+      "soc2",
+      "vapt",
+      "contract",
+      "infra"
+    ],
+    "expected_answer_shape": "bool"
+  }
+]

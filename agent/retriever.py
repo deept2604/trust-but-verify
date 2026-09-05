@@ -1,48 +1,79 @@
-"""Tiny keyword-search retriever over the seed docs.
+"""BM25 retrieval over the chunk corpus.
 
-No embeddings/vector store — for a one-day hackathon over ~3 small docs,
-substring/keyword overlap is plenty and is trivially explainable to judges.
-Swap for OpenSearch/embeddings if this ever needs to scale past a demo.
+Replaces the old keyword-overlap scorer: raw overlap ranks by how many words
+two texts share, so every chunk containing "security"/"policy"/"data" scored
+high — exactly the words that appear in all 15 Regodit docs. BM25's IDF term
+discounts corpus-wide words and rewards the discriminating ones.
+
+The BM25 score is used for RANKING ONLY. It is never a confidence signal and
+never auto-fills a field — that decision belongs to the grounding pass.
 """
-import json
 import re
-from dataclasses import dataclass
-from pathlib import Path
+from dataclasses import dataclass, field
 
-SEED_DIR = Path(__file__).resolve().parent.parent / "seed" / "docs"
+from rank_bm25 import BM25Okapi
+
+from agent import corpus
+
+_TOKEN = re.compile(r"[a-z0-9]+")
+
+
+def tokenize(text: str) -> list[str]:
+    return _TOKEN.findall(text.lower())
 
 
 @dataclass
-class Chunk:
+class Hit:
     source: str
+    section: str
     text: str
+    score: float
 
 
-def _load_chunks() -> list[Chunk]:
-    chunks: list[Chunk] = []
-    for path in sorted(SEED_DIR.glob("*.md")):
-        for para in path.read_text().split("\n\n"):
-            para = para.strip()
-            if para:
-                chunks.append(Chunk(source=path.name, text=para))
-    for path in sorted(SEED_DIR.glob("*.json")):
-        for msg in json.loads(path.read_text()):
-            text = f"[{msg['channel']}] {msg['user']} ({msg['date']}): {msg['text']}"
-            chunks.append(Chunk(source=path.name, text=text))
-    return chunks
+@dataclass
+class Retriever:
+    chunks: list[dict] = field(default_factory=list)
+    is_real: bool = False
 
+    def __post_init__(self):
+        self._bm25 = BM25Okapi([tokenize(f"{c['section']} {c['text']}") for c in self.chunks])
 
-_CHUNKS = _load_chunks()
+    @classmethod
+    def load(cls) -> "Retriever":
+        chunks, is_real = corpus.load_chunks()
+        return cls(chunks=chunks, is_real=is_real)
 
+    def build_query(self, card: dict) -> str:
+        """Question text + card keywords + acronym expansions (both directions)."""
+        parts = [card["question"], " ".join(card.get("keywords", []))]
+        for acronym, expansion in (card.get("acronym_expansions") or {}).items():
+            parts.append(f"{acronym} {expansion}")
+        return " ".join(parts)
 
-def _score(query: str, text: str) -> int:
-    q_words = set(re.findall(r"[a-z0-9]+", query.lower()))
-    t_words = set(re.findall(r"[a-z0-9]+", text.lower()))
-    return len(q_words & t_words)
+    def search(self, query: str, top_k: int = 8) -> list[Hit]:
+        scores = self._bm25.get_scores(tokenize(query))
+        ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+        hits = []
+        for i in ranked[:top_k]:
+            if scores[i] <= 0:
+                break
+            c = self.chunks[i]
+            hits.append(Hit(c["source"], c["section"], c["text"], float(scores[i])))
+        return hits
 
+    def search_diverse(self, query: str, top_k: int = 10, per_source: int = 3) -> list[Hit]:
+        """Top-k but capped per source, so >=2 distinct docs can surface.
 
-def search(query: str, top_k: int = 3, min_score: int = 1) -> list[Chunk]:
-    scored = [(_score(query, c.text), c) for c in _CHUNKS]
-    scored = [(s, c) for s, c in scored if s >= min_score]
-    scored.sort(key=lambda pair: pair[0], reverse=True)
-    return [c for _, c in scored[:top_k]]
+        Without this cap one verbose document (the 932-line VAPT report) takes
+        every slot and cross-source conflict detection can never fire.
+        """
+        seen: dict[str, int] = {}
+        out = []
+        for hit in self.search(query, top_k=top_k * 4):
+            if seen.get(hit.source, 0) >= per_source:
+                continue
+            seen[hit.source] = seen.get(hit.source, 0) + 1
+            out.append(hit)
+            if len(out) >= top_k:
+                break
+        return out
