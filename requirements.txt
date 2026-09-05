@@ -1,1 +1,3 @@
 prismtrace-sdk
+openpyxl
+python-docx
