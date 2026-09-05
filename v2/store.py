@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Iterable, Optional
@@ -106,10 +107,16 @@ class ClaimStore:
     def __init__(self, path: Path = DB_PATH):
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(path)
+        # The web server answers on a threadpool, so the connection is shared
+        # across threads. check_same_thread=False allows that; the lock is what
+        # actually makes it safe, and WAL keeps readers from blocking writers.
+        self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
-        self.db.executescript(SCHEMA)
-        self.db.commit()
+        self._lock = threading.RLock()
+        with self._lock:
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.executescript(SCHEMA)
+            self.db.commit()
 
     # ---- writing --------------------------------------------------------
     def add_many(self, claims: Iterable[Claim]) -> int:
@@ -119,36 +126,42 @@ class ClaimStore:
              int(c.aspirational))
             for c in claims
         ]
-        before = self.count()
-        self.db.executemany(
+        with self._lock:
+            before = self.count()
+            self.db.executemany(
             "INSERT INTO claims (subject,predicate,value,polarity,quote,source,"
             "section,doc_type,asserted_on,confidence,extractor,aspirational) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
-        self.db.commit()
-        return self.count() - before
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+            self.db.commit()
+            return self.count() - before
 
     def clear_claims(self) -> None:
-        self.db.execute("DELETE FROM claims")
-        self.db.commit()
+        with self._lock:
+            self.db.execute("DELETE FROM claims")
+            self.db.commit()
 
     # ---- reading --------------------------------------------------------
     def count(self) -> int:
-        return self.db.execute("SELECT COUNT(*) c FROM claims").fetchone()["c"]
+        with self._lock:
+            return self.db.execute("SELECT COUNT(*) c FROM claims").fetchone()["c"]
 
     def _rows_to_claims(self, rows) -> list[Claim]:
         return [Claim(**{k: r[k] for k in r.keys()}) for r in rows]
 
     def by_predicate(self, predicate: str) -> list[Claim]:
-        return self._rows_to_claims(
-            self.db.execute("SELECT * FROM claims WHERE predicate=? "
-                            "ORDER BY confidence DESC", (predicate,)).fetchall())
+        with self._lock:
+            return self._rows_to_claims(
+                self.db.execute("SELECT * FROM claims WHERE predicate=? "
+                                "ORDER BY confidence DESC", (predicate,)).fetchall())
 
     def predicates(self) -> list[str]:
-        return [r["predicate"] for r in
-                self.db.execute("SELECT DISTINCT predicate FROM claims ORDER BY predicate")]
+        with self._lock:
+            return [r["predicate"] for r in
+                    self.db.execute("SELECT DISTINCT predicate FROM claims ORDER BY predicate")]
 
     def all_claims(self) -> list[Claim]:
-        return self._rows_to_claims(self.db.execute("SELECT * FROM claims").fetchall())
+        with self._lock:
+            return self._rows_to_claims(self.db.execute("SELECT * FROM claims").fetchall())
 
     def contradictions(self, compatible: dict[str, list[list[str]]] | None = None) -> list[dict]:
         """The whole point: same subject+predicate, different value, different source.
@@ -168,10 +181,13 @@ class ClaimStore:
         ORDER BY n_values DESC, predicate
         """
         out = []
-        for row in self.db.execute(sql).fetchall():
-            claims = self._rows_to_claims(self.db.execute(
+        with self._lock:
+            rows = self.db.execute(sql).fetchall()
+        for row in rows:
+            with self._lock:
+                claims = self._rows_to_claims(self.db.execute(
                 "SELECT * FROM claims WHERE subject=? AND predicate=? AND aspirational=0 "
-                "ORDER BY confidence DESC", (row["subject"], row["predicate"])).fetchall())
+                    "ORDER BY confidence DESC", (row["subject"], row["predicate"])).fetchall())
             # Only a real disagreement if the differing values come from
             # different documents - one file listing options is not a conflict.
             by_value: dict[str, set] = {}
@@ -204,6 +220,8 @@ class ClaimStore:
     # ---- answers --------------------------------------------------------
     def set_answer(self, question_id: str, value, status: str, *, answered_by=None,
                    confidence=None, rationale="", claim_ids=None, now: str = "") -> None:
+        lock = self._lock
+        lock.acquire()
         prior = self.db.execute("SELECT * FROM answers WHERE question_id=?",
                                 (question_id,)).fetchone()
         if prior:
@@ -220,14 +238,18 @@ class ClaimStore:
             (question_id, value, status, answered_by, confidence, rationale,
              json.dumps(claim_ids or []), now))
         self.db.commit()
+        lock.release()
 
     def get_answer(self, question_id: str) -> Optional[dict]:
-        r = self.db.execute("SELECT * FROM answers WHERE question_id=?", (question_id,)).fetchone()
+        with self._lock:
+            r = self.db.execute("SELECT * FROM answers WHERE question_id=?", (question_id,)).fetchone()
         return dict(r) if r else None
 
     def all_answers(self) -> dict[str, dict]:
-        return {r["question_id"]: dict(r) for r in self.db.execute("SELECT * FROM answers")}
+        with self._lock:
+            return {r["question_id"]: dict(r) for r in self.db.execute("SELECT * FROM answers")}
 
     def history(self, question_id: str) -> list[dict]:
-        return [dict(r) for r in self.db.execute(
+        with self._lock:
+            return [dict(r) for r in self.db.execute(
             "SELECT * FROM answer_history WHERE question_id=? ORDER BY id", (question_id,))]

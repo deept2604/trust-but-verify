@@ -1,0 +1,297 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trust But Verify — AI Security Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400&display=swap">
+<style>
+:root{
+  --paper:#E9EDEE;--surface:#fff;--surface-2:#F3F6F6;--sunken:#DDE4E5;
+  --ink:#0F1719;--ink-2:#41545A;--ink-3:#6B7F85;--line:#CDD8DA;--line-2:#E2E9EA;
+  --verified:#2E6B52;--confirmed:#2B5C86;--unknown:#8A6A2E;--conflict:#A34430;--accent:#155E63;
+  --sans:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#0D1416;--surface:#151F22;--surface-2:#1B272B;--sunken:#0A1113;
+  --ink:#E6EDEE;--ink-2:#A7BABF;--ink-3:#7B9096;--line:#28383D;--line-2:#1F2C30;
+  --verified:#5FB58C;--confirmed:#6BA6DC;--unknown:#D0A356;--conflict:#DC8168;--accent:#4FB3B8;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+.shell{max-width:1260px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+/* header */
+header{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-end;justify-content:space-between;
+  padding-bottom:.9rem;border-bottom:2px solid var(--ink);margin-bottom:1rem}
+.eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 .3rem}
+h1{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.015em}
+.stats{display:flex;gap:1.4rem;font-family:var(--mono)}
+.stat b{display:block;font-size:1.5rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.63rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.stat.c b{color:var(--conflict)}
+/* tabs */
+nav{display:flex;gap:.3rem;margin-bottom:1rem;border-bottom:1px solid var(--line)}
+nav button{all:unset;cursor:pointer;font-family:var(--mono);font-size:.76rem;letter-spacing:.05em;
+  text-transform:uppercase;padding:.55rem .9rem;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* layout */
+.split{display:grid;grid-template-columns:1fr 400px;gap:1.1rem;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.panel-h{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);padding:.6rem .85rem;border-bottom:1px solid var(--line-2)}
+/* chat */
+#log{padding:.85rem;display:flex;flex-direction:column;gap:.9rem;min-height:340px;max-height:60vh;overflow-y:auto}
+.msg-you{align-self:flex-end;max-width:78%;background:var(--sunken);border-radius:4px;padding:.5rem .75rem;font-size:.9rem}
+.turn{border-left:2px solid var(--line);padding-left:.8rem}
+.steps{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.6rem}
+.step{font-family:var(--mono);font-size:.72rem;color:var(--ink-3);display:flex;gap:.45rem;align-items:baseline}
+.step .dot{width:5px;height:5px;border-radius:50%;background:var(--ink-3);flex-shrink:0;margin-top:.35rem}
+.step.conflict{color:var(--conflict)} .step.conflict .dot{background:var(--conflict)}
+.step.ground{color:var(--verified)} .step.ground .dot{background:var(--verified)}
+.step.memory{color:var(--confirmed)} .step.memory .dot{background:var(--confirmed)}
+@keyframes fade{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+.step{animation:fade .18s ease-out}
+@media(prefers-reduced-motion:reduce){.step{animation:none}}
+.tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;
+  padding:.16rem .45rem;border-radius:2px;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--tc) 34%,transparent);white-space:nowrap}
+.t-verified_from_docs{--tc:var(--verified)}.t-confirmed_by_user{--tc:var(--confirmed)}
+.t-unknown{--tc:var(--unknown)}.t-conflict{--tc:var(--conflict)}
+.answer{font-size:.95rem;margin:.45rem 0 .3rem;max-width:64ch}
+.value{font-family:var(--mono);font-weight:600}
+.rationale{font-size:.8rem;color:var(--ink-3);max-width:64ch}
+/* evidence */
+.ev{background:var(--surface-2);border:1px solid var(--line-2);border-radius:3px;padding:.55rem .7rem;margin-top:.5rem}
+.ev blockquote{margin:0 0 .35rem;font-family:var(--serif);font-size:.87rem;line-height:1.55;
+  border-left:2px solid var(--line);padding-left:.65rem}
+.cite{font-family:var(--mono);font-size:.66rem;color:var(--ink-2);word-break:break-word}
+.cite .sec{color:var(--ink-3)}
+.claims-2{display:grid;gap:.5rem}@media(min-width:640px){.claims-2{grid-template-columns:1fr 1fr}}
+.claim{background:var(--surface-2);border:1px solid var(--line-2);border-top:2px solid var(--conflict);
+  border-radius:3px;padding:.5rem .65rem}
+.claim .v{font-family:var(--mono);font-size:.7rem;color:var(--conflict);font-weight:600;display:block;margin-bottom:.25rem}
+/* composer */
+.composer{display:flex;gap:.5rem;padding:.7rem .85rem;border-top:1px solid var(--line-2)}
+input[type=text]{flex:1;font:inherit;font-size:.9rem;padding:.5rem .65rem;border:1px solid var(--line);
+  border-radius:3px;background:var(--surface-2);color:var(--ink)}
+button.go{all:unset;cursor:pointer;font-family:var(--mono);font-size:.78rem;padding:.5rem .9rem;
+  background:var(--accent);color:#fff;border-radius:3px}
+button.go[disabled]{opacity:.5;cursor:default}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.suggest{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .85rem .8rem}
+.suggest button{all:unset;cursor:pointer;font-size:.74rem;padding:.3rem .55rem;border:1px solid var(--line);
+  border-radius:99px;color:var(--ink-2);background:var(--surface-2)}
+.suggest button:hover{border-color:var(--accent);color:var(--ink)}
+/* resolve box */
+.resolve{margin-top:.6rem;padding:.6rem .7rem;border:1px dashed var(--confirmed);border-radius:3px;background:color-mix(in srgb,var(--confirmed) 7%,transparent)}
+.resolve label{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:.3rem}
+.resolve .row{display:flex;gap:.4rem}
+/* side panel */
+.side{padding:.8rem;display:flex;flex-direction:column;gap:.7rem;max-height:72vh;overflow-y:auto}
+.kv{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:var(--ink-2)}
+.kv b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+/* questionnaire */
+.rows{display:flex;flex-direction:column;gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
+.qrow{background:var(--surface);display:grid;grid-template-columns:2.4rem 1fr auto;gap:.6rem;
+  align-items:baseline;padding:.5rem .75rem;font-size:.86rem}
+.qid{font-family:var(--mono);font-size:.7rem;color:var(--ink-3)}
+.topic-h{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-2);margin:1rem 0 .35rem}
+.hidden{display:none}
+.empty{color:var(--ink-3);font-style:italic;font-size:.86rem;padding:1rem .2rem}
+</style></head><body>
+<div class="shell">
+  <header>
+    <div>
+      <p class="eyebrow">Solsphere AI Inc · dba Regodit · vendor security assessment</p>
+      <h1>Trust But Verify — AI Security Analyst</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sClaims">–</b><span>claims</span></div>
+      <div class="stat"><b id="sSources">–</b><span>documents</span></div>
+      <div class="stat"><b id="sAnswered">–</b><span>answered</span></div>
+      <div class="stat c"><b id="sConf">–</b><span>conflicts</span></div>
+    </div>
+  </header>
+
+  <nav>
+    <button id="tab-ask" aria-selected="true">Ask</button>
+    <button id="tab-conflicts" aria-selected="false">Conflicts</button>
+    <button id="tab-quest" aria-selected="false">Questionnaire</button>
+  </nav>
+
+  <section id="view-ask" class="split">
+    <div class="panel">
+      <div class="panel-h">Conversation</div>
+      <div id="log"></div>
+      <div class="suggest" id="suggest"></div>
+      <form class="composer" id="composer">
+        <input type="text" id="q" placeholder="Ask about this company's security posture…" autocomplete="off">
+        <button class="go" id="send" type="submit">Ask</button>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="panel-h">Evidence</div>
+      <div class="side" id="evidence"><p class="empty">Ask something. Every answer shows the sentence it came from.</p></div>
+    </div>
+  </section>
+
+  <section id="view-conflicts" class="hidden"><div id="conflictList"></div></section>
+  <section id="view-quest" class="hidden"><div id="questList"></div></section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TAG = {verified_from_docs:"Verified from docs",confirmed_by_user:"Confirmed by user",
+             unknown:"Unknown – needs confirmation",conflict:"Conflict – withheld",unanswered:"Not yet asked"};
+const SUGGESTIONS = [
+  "Have the findings from the most recent penetration test been remediated?",
+  "What is the process for disaster recovery and backups?",
+  "Is MFA enabled?",
+  "Do you conduct vulnerability scans?",
+  "Do you have an employee offboarding process?",
+];
+let lastConflictPredicate = null;
+
+async function refresh(){
+  const s = await (await fetch("/api/summary")).json();
+  $("#sClaims").textContent = s.claims;
+  $("#sSources").textContent = s.sources;
+  $("#sAnswered").textContent = s.answered + "/" + s.total_questions;
+  $("#sConf").textContent = s.open_conflicts;
+}
+
+function evidenceHTML(claims){
+  return claims.map(c=>{
+    const sec = c.section && c.section!=="-" ? ` <span class="sec">· ${esc(c.section)}</span>` : "";
+    const asp = c.aspirational ? ` <span class="sec">(a plan, not a statement of fact)</span>` : "";
+    return `<div class="ev"><blockquote>${esc(c.quote)}</blockquote>
+      <div class="cite">${esc(c.source)}${sec}${asp}</div></div>`;
+  }).join("");
+}
+
+function renderAnswer(turn, d){
+  let html = `<div><span class="tag t-${d.status}">${TAG[d.status]||d.status}</span></div>`;
+  if(d.status === "conflict"){
+    lastConflictPredicate = d.predicate;
+    html += `<p class="answer">No answer recorded — two documents disagree about
+      <span class="value">${esc((d.predicate||"").replace(/_/g," "))}</span>.</p>
+      <div class="claims-2">` +
+      d.claims.slice(0,4).map(c=>`<div class="claim"><span class="v">${esc(c.value)}</span>
+        <div class="cite">${esc(c.source)}</div>
+        <blockquote style="font-family:var(--serif);font-size:.82rem;margin:.3rem 0 0;border-left:2px solid var(--line);padding-left:.55rem">${esc(c.quote)}</blockquote></div>`).join("") +
+      `</div>
+      <p class="rationale">${esc(d.rationale)}</p>
+      <div class="resolve">
+        <label for="rv">You decide — this is recorded and remembered</label>
+        <div class="row">
+          <input type="text" id="rv" placeholder="e.g. Single AWS region only; the SOC 2 line is wrong">
+          <button class="go" id="rgo" type="button">Record</button>
+        </div>
+      </div>`;
+  } else if(d.status === "unknown"){
+    html += `<p class="answer">Nothing in the documents answers this. It goes to the vendor contact rather than being guessed.</p>
+             <p class="rationale">${esc(d.rationale)}</p>`;
+  } else {
+    html += `<p class="answer">${d.value?`<span class="value">${esc(d.value.replace(/_/g," "))}</span>`:""}
+             ${d.answered_by?` — answered by ${esc(d.answered_by)}`:""}</p>
+             <p class="rationale">${esc(d.rationale)}${d.confidence?` · confidence ${d.confidence}`:""}</p>`;
+  }
+  turn.insertAdjacentHTML("beforeend", html);
+  $("#evidence").innerHTML = d.claims && d.claims.length
+    ? evidenceHTML(d.claims) : `<p class="empty">No evidence to show for this one.</p>`;
+
+  const btn = turn.querySelector("#rgo");
+  if(btn) btn.addEventListener("click", async ()=>{
+    const v = turn.querySelector("#rv").value.trim(); if(!v) return;
+    btn.disabled = true;
+    await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question_id:"conflict:"+(d.predicate||"x"),value:v,answered_by:"Vendor contact"})});
+    turn.querySelector(".resolve").innerHTML =
+      `<span class="tag t-confirmed_by_user">Confirmed by user</span>
+       <p class="answer" style="margin:.4rem 0 0">${esc(v)}</p>
+       <p class="rationale">Recorded. Both original quotes stay attached as the audit trail, and this
+       answer is reused instead of asking again.</p>`;
+    refresh();
+  });
+}
+
+function ask(question){
+  const log = $("#log");
+  log.insertAdjacentHTML("beforeend", `<div class="msg-you">${esc(question)}</div>`);
+  const turn = document.createElement("div");
+  turn.className = "turn";
+  turn.innerHTML = `<div class="steps"></div>`;
+  log.appendChild(turn); log.scrollTop = log.scrollHeight;
+  $("#send").disabled = true;
+
+  const es = new EventSource("/api/ask?q=" + encodeURIComponent(question));
+  es.addEventListener("step", e=>{
+    const s = JSON.parse(e.data);
+    turn.querySelector(".steps").insertAdjacentHTML("beforeend",
+      `<div class="step ${esc(s.kind)}"><span class="dot"></span><span>${esc(s.text)}</span></div>`);
+    log.scrollTop = log.scrollHeight;
+  });
+  es.addEventListener("done", e=>{
+    renderAnswer(turn, JSON.parse(e.data));
+    es.close(); $("#send").disabled = false; log.scrollTop = log.scrollHeight;
+  });
+  es.onerror = ()=>{ es.close(); $("#send").disabled = false; };
+}
+
+$("#composer").addEventListener("submit", e=>{
+  e.preventDefault();
+  const v = $("#q").value.trim(); if(!v) return;
+  $("#q").value = ""; ask(v);
+});
+$("#suggest").innerHTML = SUGGESTIONS.map(s=>`<button type="button">${esc(s)}</button>`).join("");
+$("#suggest").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(b) ask(b.textContent);
+});
+
+// tabs
+const views = {ask:"#view-ask", conflicts:"#view-conflicts", quest:"#view-quest"};
+Object.keys(views).forEach(k=>{
+  $("#tab-"+k).addEventListener("click", async ()=>{
+    Object.keys(views).forEach(j=>{
+      $("#tab-"+j).setAttribute("aria-selected", String(j===k));
+      $(views[j]).classList.toggle("hidden", j!==k);
+    });
+    if(k==="conflicts") await loadConflicts();
+    if(k==="quest") await loadQuestions();
+  });
+});
+
+async function loadConflicts(){
+  const list = await (await fetch("/api/conflicts")).json();
+  $("#conflictList").innerHTML = list.length ? list.map(c=>`
+    <div class="panel" style="margin-bottom:.9rem">
+      <div class="panel-h" style="color:var(--conflict)">${esc(c.predicate.replace(/_/g," "))} — ${esc(c.values.join(" vs "))}</div>
+      <div style="padding:.8rem" class="claims-2">
+        ${c.claims.slice(0,4).map(x=>`<div class="claim"><span class="v">${esc(x.value)}</span>
+          <div class="cite">${esc(x.source)}${x.section?` <span class="sec">· ${esc(x.section)}</span>`:""}</div>
+          <blockquote style="font-family:var(--serif);font-size:.82rem;margin:.3rem 0 0;border-left:2px solid var(--line);padding-left:.55rem">${esc(x.quote)}</blockquote>
+        </div>`).join("")}
+      </div>
+    </div>`).join("") : `<p class="empty">No contradictions in the corpus.</p>`;
+}
+
+async function loadQuestions(){
+  const qs = await (await fetch("/api/questions")).json();
+  let html = "", topic = null;
+  qs.forEach(q=>{
+    if(q.topic !== topic){ topic = q.topic; html += `<div class="topic-h">${esc(topic)}</div><div class="rows">`; }
+    html += `<div class="qrow"><span class="qid">Q${esc(q.id)}</span>
+      <span>${esc(q.question)}</span>
+      <span class="tag t-${q.status==="unanswered"?"unknown":q.status}">${TAG[q.status]}</span></div>`;
+    const next = qs[qs.indexOf(q)+1];
+    if(!next || next.topic !== topic) html += `</div>`;
+  });
+  $("#questList").innerHTML = html;
+}
+
+refresh();
+ask("Have the findings from the most recent penetration test been remediated?");
+</script></body></html>

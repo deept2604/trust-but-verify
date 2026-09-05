@@ -104,7 +104,7 @@ PREDICATES: list[Predicate] = [
     Predicate("geo_redundancy", "production environment", [
         (r"single (cloud )?region|zonal|within that region", "single_region"),
         (r"cross-region|multi-region|alternate aws region|another region", "multi_region"),
-    ], asks=["region", "geo redundancy", "disaster recovery site", "failover"]),
+    ], asks=["region", "geo redundancy", "disaster recovery", "failover", "bc/dr", "resilience"]),
 
     Predicate("backup_frequency", "production databases", [
         (r"backed up.{0,40}\bdaily|daily basis.{0,30}back|back.{0,20}up.{0,25}daily", "daily"),
@@ -147,7 +147,7 @@ PREDICATES: list[Predicate] = [
         # findings TABLE. Prose sentence-splitting mangles table rows and cited
         # whichever Informational row survived instead of the CVSS 8.1 High.
         (r"no exceptions noted|inspected evidence of periodic execution and remediation", "remediated"),
-    ], asks=["findings remediated", "open findings", "exceptions"],
+    ], asks=["findings", "remediated", "open findings", "exceptions", "security event"],
         negative_values=("open",)),
 
     Predicate("training_frequency", "security awareness training", [

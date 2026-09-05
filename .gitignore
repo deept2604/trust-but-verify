@@ -7,3 +7,6 @@ __pycache__/
 .venv/
 
 .profile.gold.json
+state/claims.db
+state/claims.db-wal
+state/claims.db-shm
