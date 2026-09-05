@@ -2,7 +2,10 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from agent import conflicts, corpus, grounding, llm, profile_store as store, shapes
+from datetime import date
+
+from agent import (conflicts, corpus, findings, grounding, llm,
+                   profile_store as store, shapes)
 from agent.retriever import Retriever
 
 FAILS = []
@@ -136,7 +139,59 @@ def test_conflicts_on_real_docs():
     check("agreeing user answer raises no conflict", c_ok is None)
 
 
-for fn in (test_quote_verification, test_shapes, test_profile_schema, test_conflicts_on_real_docs):
+def test_findings_table():
+    print("\n[findings table -> structured conflict]")
+    chunks, _ = corpus.load_chunks()
+    a = findings.extract(chunks)
+    cards = {c["question_id"]: c for c in corpus.load_cards()[0]}
+
+    check("all 20 VAPT findings parsed", len(a.findings) == 20, f"{len(a.findings)}")
+    check("every finding read as Open", len(a.open_findings) == 20, f"{len(a.open_findings)}")
+    worst = a.worst_open()
+    check("worst open finding is the CVSS 8.1 auth gap",
+          worst is not None and worst.cvss == 8.1 and worst.severity.lower() == "high",
+          f"{worst}")
+    check("remediation SLAs parsed from the policy, not hardcoded",
+          a.slas.get("critical") == 7 and a.slas.get("high") == 30
+          and a.slas.get("medium") == 90 and a.slas.get("low") is None, f"{a.slas}")
+    check("VAPT report delivery date parsed",
+          a.report_date_for("VAPT Report 01.docx") == date(2025, 11, 5),
+          f"{a.report_date_for('VAPT Report 01.docx')}")
+
+    c = conflicts.findings_status(cards["66"], a)
+    check("Q66 findings conflict fires", c is not None)
+    if c:
+        check("conflict cites the VAPT row, the policy SLA and the SOC 2 opinion",
+              len(c.sources) >= 3, f"{c.sources}")
+        check("description states the open count", "20 of 20" in c.description)
+        check("description states the breached SLA", "within 30 days" in c.description)
+        check("quoted VAPT evidence is the verbatim table row",
+              any(cl["quote"].startswith("1 | Missing Authentication") for cl in c.claims))
+        check("detector needs no LLM", c.backend == "structured-findings-table")
+
+    # It must stay narrow: a question about documented TIMELINES is not a
+    # question about whether anything was actually fixed.
+    check("Q40 (documented timelines) does not fire",
+          conflicts.findings_status(cards["40"], a) is None)
+    check("Q65 (do you pentest annually) does not fire",
+          conflicts.findings_status(cards["65"], a) is None)
+    fired = [q for q, card in cards.items() if conflicts.findings_status(card, a)]
+    check("fires on Q66 only", fired == ["66"], f"{fired}")
+
+    # Before the SLA elapses there is no breach, but the assurance contradiction
+    # still stands — so the conflict must survive on that alone.
+    early = conflicts.findings_status(cards["66"], a, today=date(2025, 11, 10))
+    check("no false SLA breach 5 days after the report",
+          early is not None and "past the remediation window" not in early.description,
+          early.description[:90] if early else "no conflict at all")
+
+    empty = findings.Assessment()
+    check("no findings parsed -> no conflict",
+          conflicts.findings_status(cards["66"], empty) is None)
+
+
+for fn in (test_quote_verification, test_shapes, test_profile_schema, test_conflicts_on_real_docs,
+           test_findings_table):
     fn()
 print(f"\n{'ALL PASS' if not FAILS else str(len(FAILS)) + ' FAILURES: ' + ', '.join(FAILS)}")
 sys.exit(1 if FAILS else 0)

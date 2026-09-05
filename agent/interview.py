@@ -1,19 +1,21 @@
 """The interview loop.
 
 Per question, in order:
-  1. skip if already answered            (req 5 — never ask twice)
-  2. retrieve, source-diverse            (BM25)
-  3. cross-source conflict check         (req 4)
-  4. ground + verify quote               (req 1 — evidence before asking)
-  5. otherwise ask, with follow-ups      (req 2, req 3)
-  6. doc-vs-user conflict check          (req 4)
-  7. write the fact                      (req 6 — persistent, updatable)
+  1. skip if already answered              (req 5 — never ask twice)
+  2. retrieve, source-diverse              (BM25 + conflict-axis probes)
+  3. findings-table conflict check         (req 4 — structured, checked first)
+  4. cross-source conflict check           (req 4)
+  5. ground + verify quote                 (req 1 — evidence before asking)
+  6. otherwise ask, with follow-ups        (req 2, req 3)
+  7. doc-vs-user conflict check            (req 4)
+  8. write the fact                        (req 6 — persistent, updatable)
 
 Every step is traced; tracing is best-effort and cannot abort the loop.
 """
 import re
 
-from agent import conflicts, corpus, grounding, llm, profile_store as store, shapes
+from agent import (conflicts, corpus, findings, grounding, llm,
+                   profile_store as store, shapes)
 from agent.retriever import Retriever
 from trace.tracer import RegoditTracer
 
@@ -99,7 +101,7 @@ def _ask_with_shape(ask_fn, card: dict, prompt: str) -> tuple[str, bool]:
     return answer, shapes.validate(shape, answer)[0]
 
 
-def run_question(tracer, backend, retriever, profile, card, ask_fn) -> dict:
+def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment) -> dict:
     qid = card["question_id"]
 
     if store.is_answered(profile, qid):
@@ -113,10 +115,19 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn) -> dict:
             + ", ".join(dict.fromkeys(h.source for h in hits))[:200]
         )
 
-    # ---- 3. cross-source conflict -----------------------------------------
-    with tracer.step("reasoning", f"conflict_check:cross_source:Q{qid}") as rec:
-        conflict = conflicts.cross_source(backend, card, hits)
-        rec["output_summary"] = conflict.description if conflict else "no cross-source conflict"
+    # ---- 3. conflict checks ------------------------------------------------
+    # Structured findings-table check first: when it fires it carries counted
+    # rows and dated arithmetic, which is stronger evidence than anything the
+    # prose comparison can produce for the same question.
+    with tracer.step("reasoning", f"conflict_check:findings_status:Q{qid}") as rec:
+        conflict = conflicts.findings_status(card, assessment)
+        rec["output_summary"] = conflict.description if conflict else "no findings-table conflict"
+
+    if conflict is None:
+        with tracer.step("reasoning", f"conflict_check:cross_source:Q{qid}") as rec:
+            conflict = conflicts.cross_source(backend, card, hits)
+            rec["output_summary"] = (conflict.description if conflict
+                                     else "no cross-source conflict")
 
     if conflict:
         print(f"\n[Q{qid}] ⚠️  CONFLICT BETWEEN SOURCES")
@@ -222,8 +233,16 @@ def run_interview(ask_fn=input, only=None, force_offline=False, limit=None) -> d
     retriever = Retriever.load()
     cards, cards_real = corpus.load_cards()
     profile = store.load()
+    # Parsed once over the whole corpus, not per question — the findings table's
+    # own vocabulary ("Clickjacking", "HSTS") looks nothing like the question
+    # that needs it, so retrieval is the wrong way to find it.
+    assessment = findings.extract(retriever.chunks)
 
     print(f"[corpus] {corpus.describe()}")
+    if assessment.findings:
+        print(f"[findings] parsed {len(assessment.findings)} finding(s) from "
+              f"{', '.join(assessment.sources)} — {len(assessment.open_findings)} open; "
+              f"remediation SLAs: {assessment.slas}")
     print(f"[llm]    backend = {backend.name}\n")
 
     if only:
@@ -239,7 +258,7 @@ def run_interview(ask_fn=input, only=None, force_offline=False, limit=None) -> d
     try:
         for card in cards:
             try:
-                run_question(tracer, backend, retriever, profile, card, ask_fn)
+                run_question(tracer, backend, retriever, profile, card, ask_fn, assessment)
             except (KeyboardInterrupt, EOFError):
                 raise
             except Exception as e:

@@ -21,10 +21,10 @@ now** — the stub is only a fallback. Full 66-question pass on the real corpus:
 
 | | |
 |---|---|
-| verified_from_docs | 52 |
+| verified_from_docs | 51 |
 | unknown (asked, user said don't know) | 11 |
-| conflict (awaiting a human) | 3 |
-| cross-source conflicts, all true positives | 3 / 66 |
+| conflict (awaiting a human) | 4 |
+| conflicts detected, all true positives | 4 / 66 |
 | schema violations | 0 |
 
 Two bugs the real corpus exposed that the stub never would have, both now fixed:
@@ -79,27 +79,49 @@ Three things the stub had to solve that your version will hit too:
   re-check the quote gate at that point.
 - Cross-source detection covers two curated antonym axes (geo redundancy, password
   rotation) plus cadence/number mismatches. It is not general.
-- **I removed a `finding_status` (open vs remediated) axis.** On the real corpus it
-  produced only false positives — it cannot distinguish a policy describing a
-  remediation *process* from a *status claim* about actual findings. The real
-  conflict it was meant to catch is genuine and still undetected: **every one of the
-  20 findings in `VAPT Report 01.docx` is marked `Open`** (including a CVSS 8.1
-  "Missing Authentication Throughout the Application", tested 2025-10-20) while the
-  SOC 2 report records "No Exceptions Noted" and the vulnerability policy requires
-  High findings closed within 30 days. Catching that needs the findings table parsed
-  as rows with a status column, not regex over prose. Q66 is consequently the
-  weakest auto-filled answer in the set — treat it as a known gap, not a demo beat.
+- I removed a regex-over-prose `finding_status` (open vs remediated) axis — it
+  produced only false positives, because it cannot tell a policy describing a
+  remediation *process* from a *status claim* about real findings. **That conflict
+  is now caught properly** by parsing the findings table as rows instead
+  (`agent/findings.py`); see below.
 - Offline auto-fill precision is roughly 3-in-4 on a manual spot check; Q37 and Q66
   quote adjacent material rather than answering. The `claude-opus-5` path should
   close most of that, and is exactly the thing I could not run.
 
+## Structured findings check (`agent/findings.py`)
+
+A findings table is not prose — it is a table with a status column — so it is
+parsed as rows rather than matched with regex. Over the real corpus this yields
+20 findings, all `Open`, worst `#1 Missing Authentication Throughout the
+Application, CVSS 8.1, High`; the remediation SLAs (Critical 7 / High 30 /
+Medium 90 / Low best-effort) and the report delivery date (2025-11-05) are read
+out of the documents too — nothing is hardcoded, so the numbers move if Regodit
+edits the policy.
+
+`conflicts.findings_status()` then reports two independent contradictions:
+findings still open past the window the company's own policy commits to
+(date arithmetic against the report's own date), and a different document
+asserting those findings were remediated. It makes **no LLM call**, so it
+behaves identically with or without a credential.
+
+It is deliberately narrow — it fires on Q66 and nothing else across the 66.
+Q40 ("what are the documented remediation timelines") asks about the policy,
+not about whether anything was fixed, and is excluded by test.
+
 ## Rehearsed demo path (verified working on the real corpus)
 
 ```bash
-./.venv/bin/python main.py --reset --only 42 13 61
+./.venv/bin/python main.py --reset --only 66 42 13 61
 ```
 
-Three beats, in order — `--only` preserves the order you give:
+Four beats, in order — `--only` preserves the order you give:
+
+0. **Q66** the strongest one, and it needs no model at all: *"VAPT Report 01.docx
+   lists 20 of 20 findings still Open (worst: #1 Missing Authentication Throughout
+   the Application, CVSS 8.1, High); 5 of them are past the remediation window the
+   company's own policy commits to — High findings within 30 days, and 304 days
+   have passed since the report was delivered on 2025-11-05; the SOC 2 report
+   nonetheless reports findings as remediated / no exceptions noted."*
 
 1. **Q42** cross-source conflict. SOC 2 claims "automated RDS backups with 35-day
    retention and **cross-region replication**"; the BC/DR policy says the production
@@ -113,4 +135,3 @@ Three beats, in order — `--only` preserves the order you give:
    NIST 800-63B specifically discourages composition rules.
 
 Then `main.py --status` for the tally, and `state/trace_log.jsonl` for the trace.
-Don't demo Q66 (see known-rough above).
