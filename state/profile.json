@@ -1,4 +1,35 @@
 {
-  "facts": {},
+  "facts": {
+    "1": {
+      "question": "Does your organization have a formal Information Security Program established?",
+      "value": "Yes. The Information Security Policy (v1.0) defines the program; the acting CEO holds CISO responsibilities and overall accountability for information security.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {"source": "Regodit_information_security_policy_v1.0.docx", "quote": "The Chief Executive Officer, acting as Chief Information Security Officer, holds overall accountability for information security, owns cloud infrastructure and IT, approves policies, and leads the annual risk assessment."}
+      ]
+    },
+    "2": {
+      "question": "Does your organization have a published set of Information Security policies, standards and procedures?",
+      "value": "Yes — Information Security, Access Control, Data Classification, Cryptography, Vulnerability and Patch Management, Business Continuity and Disaster Recovery, Risk Management, Incident Management, and HR policies are all published (v1.0).",
+      "status": "verified_from_docs",
+      "evidence": [
+        {"source": "Regodit_information_security_policy_v1.0.docx", "quote": "It works alongside the Access Control, Data Classification, Cryptography, Vulnerability and Patch Management, Business Continuity and Disaster Recovery, Risk Management, Incident Management, and Human Resource policies."}
+      ]
+    },
+    "5": {
+      "question": "Is there a procedure in place for overseeing cybersecurity and data protection controls, that includes how issues are escalated to leadership?",
+      "value": "Yes. Given company size there is no separate security team; the acting CISO (CEO) and CTO oversee controls directly, and incidents are reported through internal channels straight to the founders.",
+      "status": "verified_from_docs",
+      "evidence": [
+        {"source": "Regodit_information_security_policy_v1.0.docx", "quote": "Suspected security incidents are reported through the company’s internal channels to the founders. The acting CISO and the Chief Technology Officer coordinate containment, remediation, and post-incident review."}
+      ]
+    },
+    "6": {
+      "question": "Will you be using any contractors or sub-contractors to complete the engagement with Client XYZ?",
+      "value": null,
+      "status": "unknown_needs_confirmation",
+      "evidence": []
+    }
+  },
   "conflicts": []
 }
