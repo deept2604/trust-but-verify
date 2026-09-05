@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# One command: build the claim graph, answer the 66, serve the UI.
+# The page opens on a full, live profile rather than an empty shell.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PY=./venv/bin/python
+if [ ! -x "$PY" ]; then
+  echo "error: ./venv is missing. Create it and install requirements:" >&2
+  echo "  python3 -m venv venv && ./venv/bin/pip install -r requirements.txt" >&2
+  exit 1
+fi
+# rank_bm25 backs the retrieval fallback. Without it the agent answers "unknown"
+# for anything outside the claim vocabulary, which looks like an honest answer
+# and is not - so fail loudly here instead.
+"$PY" - <<'CHECK'
+import importlib, sys
+missing = [m for m in ("rank_bm25", "fastapi", "uvicorn", "openpyxl", "docx")
+           if not importlib.util.find_spec(m)]
+if missing:
+    sys.exit("error: missing dependencies: " + ", ".join(missing) +
+             "\n  ./venv/bin/pip install -r requirements.txt")
+CHECK
+
+echo "[1/3] building the claim graph…"
+"$PY" -m v2.ingest | tail -4
+echo
+echo "[2/3] answering all 66 questions…"
+"$PY" v2/run.py --no-export | tail -5
+echo
+echo "[3/3] serving on http://localhost:8000  (ctrl-c to stop)"
+command -v open >/dev/null && (sleep 2 && open http://localhost:8000) &
+exec "$PY" -m uvicorn v2.server:app --port 8000
