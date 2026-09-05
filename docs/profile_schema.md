@@ -1,9 +1,9 @@
-# profile.json contract
+# profile.json contract (frozen — Opus-reviewed)
 
-This is the single interface between the ingestion/agent side (agent/, trace/, main.py)
-and the questionnaire-export side. Don't change this shape from the export side —
-if a field is missing or wrong, that's a bug to report back, not something to patch
-around locally.
+This is the single interface between the three tracks (Anush/engine, Swami/export,
+Niked/corpus). Don't change this shape without updating this file and telling the other
+two — a mid-afternoon schema change across three parallel sessions is the thing most
+likely to blow the day.
 
 `state/profile.json`:
 
@@ -11,12 +11,20 @@ around locally.
 {
   "facts": {
     "<question_id>": {
-      "question": "<exact question text from the questionnaire>",
-      "value": "<answer, plain text>",
-      "status": "verified_from_docs" | "confirmed_by_user" | "unknown_needs_confirmation",
+      "topic": "<topic from the questionnaire, e.g. 'Governance'>",
+      "question": "<exact question text>",
+      "value": "<answer, plain text, or null if unknown>",
+      "status": "verified_from_docs" | "confirmed_by_user" | "conflict" | "unknown",
       "evidence": [
-        {"source": "<filename inside 'Files By Regodit/'>", "quote": "<supporting text>"}
-      ]
+        {"source": "<filename in 'Files By Regodit/'>", "section": "<heading or paragraph ref>", "quote": "<verbatim supporting text>"}
+      ],
+      "conflict": {
+        "claims": [{"source": "...", "quote": "...", "value": "..."}],
+        "resolution": "<text, or null while unresolved>",
+        "resolved_by": "user" | null
+      },
+      "history": [ /* prior versions of this fact's {value, status, evidence}, oldest first */ ],
+      "asked_at": "<ISO timestamp, or null if never asked>"
     }
   },
   "conflicts": [
@@ -25,9 +33,39 @@ around locally.
 }
 ```
 
-`question_id` is the integer from the "Security Question ID#" column in
-`Files By Regodit/1. Sample_Vendor questionnaire/Regodit_Comprehensive_Vendor_Security_Questionnaire_Clean.xlsx`,
-sheet `Vendor Security Responses`, as a string (e.g. `"1"`, `"23"`). There are 66 of them.
+Notes:
+- `question_id` = the integer from "Security Question ID#" in
+  `Files By Regodit/1. Sample_Vendor questionnaire/Regodit_Comprehensive_Vendor_Security_Questionnaire_Clean.xlsx`,
+  sheet `Vendor Security Responses`, as a string (`"1"`–`"66"`).
+- `status: "conflict"` is an **internal, transient state only**. It must never be what
+  gets exported — once the user resolves it, `status` becomes `confirmed_by_user` (the
+  `conflict` object stays attached as an audit trail, `resolved_by: "user"`). The
+  exporter (Swami's track) only ever writes one of the three *export* tags: Verified
+  from company docs / Confirmed by user / Unknown-needs confirmation. If it sees a raw
+  `conflict` status, treat it as `unknown` and don't guess.
+- Missing question_id key = not yet answered. Not an error.
+- `conflict` and `history` are optional per-fact (omit or `null`/`[]` if not applicable)
+  but the key names above are fixed if present.
 
-A fact may not exist yet for every question_id — the interview loop fills them in
-incrementally. Treat a missing key as "not yet answered," not an error.
+## Corpus contract (Niked's track output)
+
+`state/chunks.jsonl` — one JSON object per line:
+```json
+{"source": "<filename>", "section": "<heading or paragraph number>", "text": "<200-400 word chunk>"}
+```
+
+`seed/question_cards.json` — one entry per question, generated once offline:
+```json
+{
+  "question_id": "1",
+  "topic": "Governance",
+  "question": "<text>",
+  "keywords": ["..."],
+  "acronym_expansions": {"MFA": "multi-factor authentication", "...": "..."},
+  "expected_doc_types": ["policy", "soc2", "vapt"],
+  "expected_answer_shape": "bool" | "enum" | "number+unit" | "list" | "text"
+}
+```
+These two files are frozen inputs to the engine (Anush's track) — BM25 indexes
+`chunks.jsonl`, the interview loop reads `question_cards.json` instead of re-deriving
+keywords per question.
