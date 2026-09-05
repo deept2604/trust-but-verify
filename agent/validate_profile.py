@@ -209,6 +209,24 @@ def check_fact(qid: str, fact: dict, rep: Report, corpus: str | None) -> None:
         elif not ISO_RE.match(asked_at):
             rep.warn(f"Q{qid}: 'asked_at' does not look like an ISO timestamp: {asked_at!r}")
 
+    confidence = fact.get("confidence")
+    if confidence is not None:
+        if not isinstance(confidence, (int, float)) or isinstance(confidence, bool):
+            rep.error(f"Q{qid}: 'confidence' must be a number or null")
+        elif not 0.0 <= float(confidence) <= 1.0:
+            rep.error(f"Q{qid}: 'confidence' must be between 0 and 1, got {confidence}")
+        elif status != "verified_from_docs":
+            rep.warn(f"Q{qid}: 'confidence' set on a {status} fact - the schema says it is only "
+                     f"meaningful for verified_from_docs")
+    elif status == "verified_from_docs":
+        rep.warn(f"Q{qid}: verified from docs but no confidence recorded")
+
+    answered_by = fact.get("answered_by")
+    if answered_by is not None and not isinstance(answered_by, str):
+        rep.error(f"Q{qid}: 'answered_by' must be a string or null")
+    elif answered_by and status not in ("confirmed_by_user", "conflict"):
+        rep.warn(f"Q{qid}: 'answered_by' set on a {status} fact - only user-supplied answers have one")
+
     check_evidence(qid, fact, rep, corpus)
     check_conflict_object(qid, fact, rep)
 

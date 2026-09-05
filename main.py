@@ -27,6 +27,10 @@ def main() -> int:
     ap.add_argument("--reset", action="store_true", help="start from an empty profile")
     ap.add_argument("--answers", nargs="*", help="scripted answers (non-interactive)")
     ap.add_argument("--status", action="store_true", help="print profile summary and exit")
+    ap.add_argument("--as", dest="answered_by", metavar="WHO",
+                    help="who is answering, e.g. --as 'Priyanka Choudhury, CBO/CPO'. "
+                         "Recorded on every answer that person supplies, so a questionnaire "
+                         "filled by several stakeholders shows who said what.")
     args = ap.parse_args()
 
     if args.status:
@@ -48,8 +52,11 @@ def main() -> int:
           "and remembered.\n")
 
     ask_fn = scripted(args.answers) if args.answers is not None else input
+    if args.answered_by:
+        print(f"[session] answers will be attributed to: {args.answered_by}\n")
     profile = run_interview(ask_fn=ask_fn, only=args.only,
-                            force_offline=args.offline, limit=args.limit)
+                            force_offline=args.offline, limit=args.limit,
+                            answered_by=args.answered_by)
 
     print("\n--- profile summary ---")
     for key, value in store.summary(profile).items():

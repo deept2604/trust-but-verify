@@ -14,7 +14,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "2": {
       "topic": "Governance",
@@ -30,7 +31,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.75
     },
     "3": {
       "topic": "Governance",
@@ -46,7 +48,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "4": {
       "topic": "Governance",
@@ -62,7 +65,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "5": {
       "topic": "Governance",
@@ -78,7 +82,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "6": {
       "topic": "Third-Party Risk Management",
@@ -104,7 +109,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.75
     },
     "8": {
       "topic": "Third-Party Risk Management",
@@ -130,7 +136,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "10": {
       "topic": "Third-Party Risk Management",
@@ -146,7 +153,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "11": {
       "topic": "Security Awareness & Training",
@@ -162,7 +170,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "12": {
       "topic": "Security Awareness & Training",
@@ -178,7 +187,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "13": {
       "topic": "Security Awareness & Training",
@@ -244,7 +254,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "15": {
       "topic": "Privacy",
@@ -260,7 +271,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "16": {
       "topic": "Privacy",
@@ -276,7 +288,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "17": {
       "topic": "Privacy",
@@ -292,7 +305,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "18": {
       "topic": "Privacy",
@@ -308,7 +322,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "19": {
       "topic": "Data Security",
@@ -324,7 +339,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "20": {
       "topic": "Data Security",
@@ -340,7 +356,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "21": {
       "topic": "Data Security",
@@ -356,7 +373,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "22": {
       "topic": "Data Security",
@@ -372,7 +390,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "23": {
       "topic": "Data Security",
@@ -388,7 +407,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "24": {
       "topic": "Data Security",
@@ -404,7 +424,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "25": {
       "topic": "Physical Security",
@@ -420,7 +441,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "26": {
       "topic": "Physical Security",
@@ -436,7 +458,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.75
     },
     "27": {
       "topic": "Physical Security",
@@ -462,7 +485,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.75
     },
     "29": {
       "topic": "Physical Security",
@@ -508,7 +532,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.75
     },
     "33": {
       "topic": "Web Application Security",
@@ -524,7 +549,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "34": {
       "topic": "Web Application Security",
@@ -540,7 +566,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "35": {
       "topic": "Web Application Security",
@@ -556,7 +583,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "36": {
       "topic": "Secure Coding",
@@ -572,7 +600,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "37": {
       "topic": "Secure Coding",
@@ -588,7 +617,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "38": {
       "topic": "Vulnerability Management",
@@ -604,7 +634,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "39": {
       "topic": "Vulnerability Management",
@@ -630,7 +661,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "41": {
       "topic": "Business Continuity & Disaster Recovery",
@@ -788,7 +820,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "44": {
       "topic": "Incident Response",
@@ -814,7 +847,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "46": {
       "topic": "Incident Response",
@@ -830,7 +864,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "47": {
       "topic": "Incident Response",
@@ -846,7 +881,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "48": {
       "topic": "Incident Response",
@@ -872,7 +908,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "50": {
       "topic": "Network & Endpoint Security",
@@ -888,7 +925,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "51": {
       "topic": "Network & Endpoint Security",
@@ -904,7 +942,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.75
     },
     "52": {
       "topic": "Network & Endpoint Security",
@@ -930,7 +969,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "54": {
       "topic": "Network & Endpoint Security",
@@ -946,7 +986,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "55": {
       "topic": "Asset Management",
@@ -962,7 +1003,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "56": {
       "topic": "Asset Management",
@@ -978,7 +1020,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "57": {
       "topic": "Asset Management",
@@ -994,7 +1037,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "58": {
       "topic": "Asset Management",
@@ -1010,7 +1054,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "59": {
       "topic": "Asset Management",
@@ -1026,7 +1071,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.75
     },
     "60": {
       "topic": "Asset Management",
@@ -1042,7 +1088,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.85
     },
     "61": {
       "topic": "Asset Management",
@@ -1129,7 +1176,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "63": {
       "topic": "Risk Assessment",
@@ -1145,7 +1193,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "64": {
       "topic": "Risk Assessment",
@@ -1161,7 +1210,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "65": {
       "topic": "Risk Assessment",
@@ -1177,7 +1227,8 @@
       ],
       "conflict": null,
       "history": [],
-      "asked_at": null
+      "asked_at": null,
+      "confidence": 0.95
     },
     "66": {
       "topic": "Risk Assessment",

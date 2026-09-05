@@ -166,6 +166,14 @@ def render_comments(fact: dict, tag: str, downgrade: str | None) -> str:
             f"{' by the vendor contact' if who == 'user' else ''}: {resolution}"
         )
 
+    confidence = fact.get("confidence")
+    if tag is TAG_VERIFIED and isinstance(confidence, (int, float)):
+        notes.append(f"Grounding confidence: {float(confidence):.2f} (how strongly the quoted text supports this answer).")
+
+    answered_by = _clean(fact.get("answered_by"))
+    if tag is TAG_CONFIRMED and answered_by:
+        notes.append(f"Answered by: {answered_by}.")
+
     history = fact.get("history") or []
     if history:
         notes.append(f"Answer revised {len(history)} time(s) during the interview; prior versions retained in the audit log.")

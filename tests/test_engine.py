@@ -88,7 +88,8 @@ def test_profile_schema():
     fact = p["facts"]["41"]
     check("fact has every contract key",
           set(fact) == {"topic", "question", "value", "status", "evidence",
-                        "conflict", "history", "asked_at"}, sorted(fact))
+                        "conflict", "history", "asked_at",
+                        "confidence", "answered_by"}, sorted(fact))
     store.set_fact(p, card, "corrected", store.CONFIRMED, asked=True)
     check("correction pushes prior version to history", len(p["facts"]["41"]["history"]) == 1)
     check("correction updates value", p["facts"]["41"]["value"] == "corrected")
@@ -97,6 +98,20 @@ def test_profile_schema():
     except ValueError:
         ok = True
     check("invalid status rejected", ok)
+
+    # confidence / answered_by, on a fresh profile so the history count above stays clean
+    q = store.empty()
+    ev = [{"source": "a", "section": "b", "quote": "c"}]
+    check("confidence recorded on a verified fact",
+          store.set_fact(q, card, "zonal", store.VERIFIED, ev, confidence=0.82)["confidence"] == 0.82)
+    check("confidence is null for a user answer",
+          store.set_fact(q, card, "yes", store.CONFIRMED, asked=True, confidence=0.9)["confidence"] is None)
+    check("answered_by recorded for a user answer",
+          store.set_fact(q, card, "yes", store.CONFIRMED, asked=True,
+                         answered_by="Jane Doe, IT Manager")["answered_by"] == "Jane Doe, IT Manager")
+    check("answered_by is null for a doc-derived fact",
+          store.set_fact(q, card, "zonal", store.VERIFIED, ev,
+                         answered_by="Jane Doe")["answered_by"] is None)
 
     p2 = store.empty()
     store.set_fact(p2, card, None, store.CONFLICT,

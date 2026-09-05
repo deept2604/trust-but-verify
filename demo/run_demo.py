@@ -162,6 +162,17 @@ def render_history(history: list, width: int) -> list[str]:
     return lines
 
 
+def _badge_suffix(fact: dict, status: str) -> str:
+    """Confidence for a doc-derived answer, attribution for a human one."""
+    confidence = fact.get("confidence")
+    if status == "verified_from_docs" and isinstance(confidence, (int, float)):
+        return f"   confidence {float(confidence):.2f}"
+    who = (fact.get("answered_by") or "").strip()
+    if who:
+        return f"   answered by {who}"
+    return ""
+
+
 def render_question(qid: str, fact: dict, width: int) -> str:
     status = str(fact.get("status") or "unknown")
     tag = EXPORT_TAG.get(status, status.upper())
@@ -174,7 +185,8 @@ def render_question(qid: str, fact: dict, width: int) -> str:
         "",
         wrap(fact.get("question") or "(no question text)", width, "  "),
         "",
-        "  " + paint(f" {tag} ", color, "bold"),
+        "  " + paint(f" {tag} ", color, "bold")
+        + paint(_badge_suffix(fact, status), "grey"),
         "",
     ]
 

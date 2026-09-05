@@ -108,7 +108,8 @@ def _ask_with_shape(ask_fn, card: dict, prompt: str) -> tuple[str, bool]:
     return answer, shapes.validate(shape, answer)[0]
 
 
-def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment) -> dict:
+def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment,
+                 answered_by=None) -> dict:
     qid = card["question_id"]
 
     if store.is_answered(profile, qid):
@@ -157,7 +158,8 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment) 
             return profile["facts"][str(qid)]
         fact = store.resolve_conflict(
             profile, qid, answer,
-            f"User resolved conflict: {conflict.description} -> {answer}")
+            f"User resolved conflict: {conflict.description} -> {answer}",
+            answered_by=answered_by)
         print(f"    ✔ resolved → confirmed_by_user")
         return fact
 
@@ -171,7 +173,8 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment) 
         print(f"\n[Q{qid}] ✅ VERIFIED FROM DOCS (confidence {result.confidence})")
         print(f"    {result.value}")
         _print_evidence(result.evidence)
-        return store.set_fact(profile, card, result.value, store.VERIFIED, result.evidence)
+        return store.set_fact(profile, card, result.value, store.VERIFIED, result.evidence,
+                              confidence=result.confidence)
 
     # ---- 5. ask the user ---------------------------------------------------
     print(f"\n[Q{qid}] {card['question']}")
@@ -187,7 +190,8 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment) 
         if not re.match(r"^\s*n", reuse or "", re.I):
             print(f"    ✔ reused from Q{prior_id} (not re-asked)")
             return store.set_fact(profile, card, prior["value"], store.CONFIRMED,
-                                  evidence=prior.get("evidence", []), asked=False)
+                                  evidence=prior.get("evidence", []), asked=False,
+                                  answered_by=answered_by)
 
     if result.evidence:
         print("    closest doc match (not confident enough to auto-fill):")
@@ -215,7 +219,7 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment) 
                        evidence=_claims_to_evidence(user_conflict.claims, hits),
                        conflict={"claims": user_conflict.claims, "resolution": None,
                                  "resolved_by": None},
-                       asked=True)
+                       asked=True, answered_by=answered_by)
         store.record_conflict(profile, user_conflict)
         with tracer.step("ask_user", f"resolve_conflict:Q{qid}") as rec:
             final, final_usable = _ask_with_shape(
@@ -227,14 +231,17 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn, assessment) 
             return profile["facts"][str(qid)]
         fact = store.resolve_conflict(
             profile, qid, final,
-            f"User resolved doc-vs-user conflict: {user_conflict.description} -> {final}")
+            f"User resolved doc-vs-user conflict: {user_conflict.description} -> {final}",
+            answered_by=answered_by)
         print(f"    ✔ resolved → confirmed_by_user")
         return fact
 
-    return store.set_fact(profile, card, answer, store.CONFIRMED, asked=True)
+    return store.set_fact(profile, card, answer, store.CONFIRMED, asked=True,
+                          answered_by=answered_by)
 
 
-def run_interview(ask_fn=input, only=None, force_offline=False, limit=None) -> dict:
+def run_interview(ask_fn=input, only=None, force_offline=False, limit=None,
+                  answered_by=None) -> dict:
     tracer = RegoditTracer()
     backend = llm.get_backend(force_offline=force_offline)
     retriever = Retriever.load()
@@ -265,7 +272,8 @@ def run_interview(ask_fn=input, only=None, force_offline=False, limit=None) -> d
     try:
         for card in cards:
             try:
-                run_question(tracer, backend, retriever, profile, card, ask_fn, assessment)
+                run_question(tracer, backend, retriever, profile, card, ask_fn, assessment,
+                             answered_by=answered_by)
             except (KeyboardInterrupt, EOFError):
                 raise
             except Exception as e:

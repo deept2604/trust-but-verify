@@ -63,7 +63,9 @@ def is_answered(profile: dict, question_id: str) -> bool:
 def set_fact(profile: dict, card: dict, value: Any, status: str,
              evidence: Optional[list[dict]] = None,
              conflict: Optional[dict] = None,
-             asked: bool = False) -> dict:
+             asked: bool = False,
+             confidence: Optional[float] = None,
+             answered_by: Optional[str] = None) -> dict:
     if status not in VALID_STATUSES:
         raise ValueError(f"invalid status {status!r}; expected one of {sorted(VALID_STATUSES)}")
     qid = str(card["question_id"])
@@ -78,6 +80,12 @@ def set_fact(profile: dict, card: dict, value: Any, status: str,
         "conflict": conflict,
         "history": list(existing.get("history", [])) if existing else [],
         "asked_at": now() if asked else (existing or {}).get("asked_at"),
+        # Per the schema: confidence is the grounding pass's own confidence in
+        # the quote and is only meaningful for verified_from_docs. A person's
+        # answer is not a confidence-scored claim, so it stays null.
+        "confidence": round(float(confidence), 3) if (confidence is not None and status == VERIFIED) else None,
+        # Who supplied a human answer. Null for doc-derived and unanswered facts.
+        "answered_by": answered_by if status in (CONFIRMED, CONFLICT) else None,
     }
     if existing:
         # Correction / re-answer: keep the prior version, oldest first.
@@ -99,7 +107,8 @@ def record_conflict(profile: dict, conflict) -> None:
     profile["conflicts"].append(row)
 
 
-def resolve_conflict(profile: dict, question_id: str, value: Any, resolution: str) -> dict:
+def resolve_conflict(profile: dict, question_id: str, value: Any, resolution: str,
+                     answered_by: Optional[str] = None) -> dict:
     """The ONLY exit from status 'conflict'. Lands on confirmed_by_user."""
     qid = str(question_id)
     fact = profile["facts"].get(qid)
@@ -109,6 +118,9 @@ def resolve_conflict(profile: dict, question_id: str, value: Any, resolution: st
     fact["value"] = value
     fact["status"] = CONFIRMED
     fact["asked_at"] = now()
+    fact["confidence"] = None          # a resolved answer is a person's, not the model's
+    if answered_by:
+        fact["answered_by"] = answered_by
     if fact.get("conflict"):
         fact["conflict"]["resolution"] = resolution
         fact["conflict"]["resolved_by"] = "user"
