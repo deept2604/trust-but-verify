@@ -24,7 +24,9 @@ likely to blow the day.
         "resolved_by": "user" | null
       },
       "history": [ /* prior versions of this fact's {value, status, evidence}, oldest first */ ],
-      "asked_at": "<ISO timestamp, or null if never asked>"
+      "asked_at": "<ISO timestamp, or null if never asked>",
+      "confidence": "<float 0-1, or null. Only meaningful for verified_from_docs (the grounding pass's own confidence in the quote). Omit/null for other statuses — a user's answer isn't a confidence-scored claim.>",
+      "answered_by": "<free-text stakeholder label, e.g. 'Jane Doe, IT Manager', or null. Who supplied a confirmed_by_user answer or resolved a conflict — not meaningful for verified_from_docs/unknown.>"
     }
   },
   "conflicts": [
