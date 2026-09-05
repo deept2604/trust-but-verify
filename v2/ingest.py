@@ -17,13 +17,25 @@ from v2.store import ClaimStore
 COMPATIBLE = {p.name: p.compatible for p in PREDICATES}
 
 
-def build(deterministic: bool = True, verbose: bool = True) -> ClaimStore:
+def build(deterministic: bool = True, verbose: bool = True,
+          use_llm: bool = False, llm_limit: int | None = None) -> ClaimStore:
     chunks = load_chunks()
     store = ClaimStore()
     store.clear_claims()
 
     extractor = get_extractor(force_deterministic=deterministic)
     claims = extractor.extract(chunks) + structured.extract(chunks)
+
+    # Open-vocabulary claims are ADDITIVE. The curated predicates keep their
+    # precision; the LLM widens coverage into properties nobody hand-wrote.
+    # Both go through the same verbatim gate below, so a model that paraphrases
+    # or invents simply contributes nothing.
+    if use_llm:
+        try:
+            from v2.llm_extract import GroqExtractor
+            claims += GroqExtractor(limit=llm_limit).extract(chunks)
+        except Exception as e:  # noqa: BLE001
+            print(f"[corpus] LLM extraction unavailable ({e}); deterministic only")
 
     # Every quote must be findable in the corpus, exactly as v1 required. An
     # extractor that paraphrases produces a citation that cannot be checked.
@@ -51,6 +63,9 @@ def build(deterministic: bool = True, verbose: bool = True) -> ClaimStore:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Build the v2 claim graph.")
-    ap.add_argument("--llm", action="store_true", help="use the Claude extractor if a key exists")
+    ap.add_argument("--llm", action="store_true",
+                    help="also extract open-vocabulary claims with an LLM (needs GROQ_API_KEY)")
+    ap.add_argument("--llm-limit", type=int, default=None,
+                    help="cap how many uncached passages the LLM processes")
     a = ap.parse_args()
-    build(deterministic=not a.llm)
+    build(deterministic=True, use_llm=a.llm, llm_limit=a.llm_limit)

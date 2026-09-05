@@ -176,6 +176,15 @@ class ClaimStore:
                COUNT(DISTINCT source) AS n_sources
         FROM claims
         WHERE aspirational = 0
+          -- A predicate that shows up against many different subjects is a
+          -- generic slot ("frequency", "scope", "existence"), not a property.
+          -- An open-vocabulary extractor invents plenty of those, and letting
+          -- them group produces conflicts like "frequency: annual vs quarterly"
+          -- between two unrelated things. Conflict axes must name ONE property.
+          AND predicate IN (
+              SELECT predicate FROM claims
+              GROUP BY predicate HAVING COUNT(DISTINCT subject) <= 3
+          )
         GROUP BY subject, predicate
         HAVING n_values > 1 AND n_sources > 1
         ORDER BY n_values DESC, predicate

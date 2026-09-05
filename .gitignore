@@ -10,3 +10,4 @@ __pycache__/
 state/claims.db
 state/claims.db-wal
 state/claims.db-shm
+state/llm_claims.cache.jsonl
