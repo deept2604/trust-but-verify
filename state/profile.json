@@ -1182,25 +1182,74 @@
     "66": {
       "topic": "Risk Assessment",
       "question": "Have the findings from the most recent penetration test been remediated?",
-      "value": null,
-      "status": "unknown",
-      "evidence": [],
-      "conflict": null,
+      "value": "No - 20 of 20 findings from the Nov 2025 pentest are still open, including a CVSS 8.1 High past our 30-day SLA; remediation is in progress",
+      "status": "confirmed_by_user",
+      "evidence": [
+        {
+          "source": "VAPT Report 01.docx",
+          "section": "4. Security Hardening: (part 2)",
+          "quote": "1 | Missing Authentication Throughout the Application | Application lacks authentication on multiple endpoints, exposing sensitive data. | 8.1 | 🟠 High | Open"
+        },
+        {
+          "source": "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
+          "section": "4. Vulnerability Identification -> 6. Remediation Timelines (table)",
+          "quote": "Severity: High; Remediation Timeline: Within 30 days; Notes: Scheduled into the current work cycle."
+        },
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 10)",
+          "quote": "We obtained vulnerability assessment reports and inspected evidence of periodic execution and remediation of findings."
+        }
+      ],
+      "conflict": {
+        "claims": [
+          {
+            "source": "VAPT Report 01.docx",
+            "section": "4. Security Hardening: (part 2)",
+            "quote": "1 | Missing Authentication Throughout the Application | Application lacks authentication on multiple endpoints, exposing sensitive data. | 8.1 | 🟠 High | Open",
+            "value": "20 of 20 findings still Open; worst CVSS 8.1 (High)"
+          },
+          {
+            "source": "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
+            "section": "4. Vulnerability Identification -> 6. Remediation Timelines (table)",
+            "quote": "Severity: High; Remediation Timeline: Within 30 days; Notes: Scheduled into the current work cycle.",
+            "value": "SLA 30 days, elapsed 304 days"
+          },
+          {
+            "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+            "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 10)",
+            "quote": "We obtained vulnerability assessment reports and inspected evidence of periodic execution and remediation of findings.",
+            "value": "asserts findings remediated / no exceptions"
+          }
+        ],
+        "resolution": "User resolved conflict: VAPT Report 01.docx lists 20 of 20 findings still Open (worst: #1 Missing Authentication Throughout the Application, CVSS 8.1, High); 5 of them are past the remediation window the company's own policy commits to — High findings within 30 days, and 304 days have passed since the report was delivered on 2025-11-05; Regodit AI_SOC2_Type_II_Report_Test.docx nonetheless reports findings as remediated / no exceptions noted. -> No - 20 of 20 findings from the Nov 2025 pentest are still open, including a CVSS 8.1 High past our 30-day SLA; remediation is in progress",
+        "resolved_by": "user"
+      },
       "history": [
         {
-          "value": "such as Vulnerability Assessment and Penetration Testing (VAPT), Cloud infrastructure and application code security audits, Custom policy development and audit documentation support, Gap analysis and remediation consulting; and",
-          "status": "verified_from_docs",
+          "value": null,
+          "status": "conflict",
           "evidence": [
             {
-              "source": "Master Services Agreement.docx",
-              "section": "Preamble",
-              "quote": "such as Vulnerability Assessment and Penetration Testing (VAPT), Cloud infrastructure and application code security audits, Custom policy development and audit documentation support, Gap analysis and remediation consulting; and"
+              "source": "VAPT Report 01.docx",
+              "section": "4. Security Hardening: (part 2)",
+              "quote": "1 | Missing Authentication Throughout the Application | Application lacks authentication on multiple endpoints, exposing sensitive data. | 8.1 | 🟠 High | Open"
+            },
+            {
+              "source": "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
+              "section": "4. Vulnerability Identification -> 6. Remediation Timelines (table)",
+              "quote": "Severity: High; Remediation Timeline: Within 30 days; Notes: Scheduled into the current work cycle."
+            },
+            {
+              "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+              "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 10)",
+              "quote": "We obtained vulnerability assessment reports and inspected evidence of periodic execution and remediation of findings."
             }
           ],
           "asked_at": null
         }
       ],
-      "asked_at": null
+      "asked_at": "2026-09-05T17:48:37+00:00"
     }
   },
   "conflicts": [
@@ -1237,6 +1286,16 @@
       "sources": [
         "user",
         "Regodit_hr_policy_v1.0.docx"
+      ],
+      "resolved": true
+    },
+    {
+      "field": "66",
+      "description": "VAPT Report 01.docx lists 20 of 20 findings still Open (worst: #1 Missing Authentication Throughout the Application, CVSS 8.1, High); 5 of them are past the remediation window the company's own policy commits to — High findings within 30 days, and 304 days have passed since the report was delivered on 2025-11-05; Regodit AI_SOC2_Type_II_Report_Test.docx nonetheless reports findings as remediated / no exceptions noted.",
+      "sources": [
+        "VAPT Report 01.docx",
+        "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
+        "Regodit AI_SOC2_Type_II_Report_Test.docx"
       ],
       "resolved": true
     }

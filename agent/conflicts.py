@@ -85,6 +85,7 @@ def findings_status(card: dict, assessment, today: Optional[date] = None) -> Opt
 
     claims.append({
         "source": source,
+        "section": worst.section or "Findings summary table",
         "quote": worst.row,
         "value": (f"{len(open_findings)} of {len(assessment.findings)} findings still Open; "
                   f"worst CVSS {worst.cvss} ({worst.severity})"),
@@ -107,12 +108,17 @@ def findings_status(card: dict, assessment, today: Optional[date] = None) -> Opt
                 f"{len(breaches)} of them are past the remediation window the company's own "
                 f"policy commits to — {finding.severity} findings within {days} days, and "
                 f"{elapsed} days have passed since the report was delivered on {report_date}")
-            claims.append({
-                "source": "Regodit_vulnerability_and_patch_management_policy_v1.0.docx",
-                "quote": f"{finding.severity}: remediated within {days} days "
-                         f"(from the policy's remediation timetable)",
-                "value": f"SLA {days} days, elapsed {elapsed} days",
-            })
+            # Quote the policy's own line verbatim — a paraphrase is not a
+            # citation, and the profile validator rejects one that cannot be
+            # found in chunks.jsonl.
+            sla_row = assessment.sla_rows.get(finding.severity.lower())
+            if sla_row:
+                claims.append({
+                    "source": sla_row.source,
+                    "section": sla_row.section,
+                    "quote": sla_row.row,
+                    "value": f"SLA {days} days, elapsed {elapsed} days",
+                })
 
     # --- vs an assurance report's clean opinion -----------------------------
     # Pick the SHARPEST opinion, not the first one scanned: prefer a clause that
@@ -120,7 +126,7 @@ def findings_status(card: dict, assessment, today: Optional[date] = None) -> Opt
     # so the quote shown to a human is the claim itself, not a run-on paragraph
     # that happens to contain it.
     candidates = []
-    for op_source, _section, sentence in assessment.clean_opinions:
+    for op_source, op_section, sentence in assessment.clean_opinions:
         if op_source == source:
             continue
         for clause in re.split(r";\s+", sentence):
@@ -128,12 +134,12 @@ def findings_status(card: dict, assessment, today: Optional[date] = None) -> Opt
             if not re.search(r"remediat|no exceptions noted", clause, re.I):
                 continue
             specificity = bool(re.search(r"finding|vulnerabilit|penetration", clause, re.I))
-            candidates.append((specificity, -len(clause), op_source, clause))
+            candidates.append((specificity, -len(clause), op_source, op_section, clause))
     if candidates:
-        _, _, op_source, clause = max(candidates)
+        _, _, op_source, op_section, clause = max(candidates)
         reasons.append(f"{op_source} nonetheless reports findings as remediated / "
                        f"no exceptions noted")
-        claims.append({"source": op_source, "quote": clause,
+        claims.append({"source": op_source, "section": op_section, "quote": clause,
                        "value": "asserts findings remediated / no exceptions"})
 
     if not reasons:

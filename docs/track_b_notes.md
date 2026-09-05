@@ -24,7 +24,7 @@ now** — the stub is only a fallback. Full 66-question pass on the real corpus:
 | verified_from_docs | 51 |
 | unknown (asked, user said don't know) | 11 |
 | conflict (awaiting a human) | 4 |
-| conflicts detected, all true positives | 4 / 66 |
+| conflicts detected, all true positives | 4 / 66 (all resolved in the committed profile) |
 | schema violations | 0 |
 
 Two bugs the real corpus exposed that the stub never would have, both now fixed:
@@ -97,6 +97,10 @@ Application, CVSS 8.1, High`; the remediation SLAs (Critical 7 / High 30 /
 Medium 90 / Low best-effort) and the report delivery date (2025-11-05) are read
 out of the documents too — nothing is hardcoded, so the numbers move if Regodit
 edits the policy.
+
+Claim quotes are the **verbatim** lines the numbers were read from (the table row,
+the policy's own SLA line), not summaries — `agent/validate_profile.py` checks every
+evidence quote against `chunks.jsonl` and rejects a paraphrase.
 
 `conflicts.findings_status()` then reports two independent contradictions:
 findings still open past the window the company's own policy commits to

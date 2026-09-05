@@ -38,13 +38,20 @@ def _claims_to_evidence(claims: list[dict], hits) -> list[dict]:
     every conflict's evidence exports with section '-', losing the citation's
     location. A claim's quote is a sentence lifted verbatim from one hit's
     text; find that hit by substring match.
+
+    conflicts.findings_status() is the exception: it parses the findings table
+    directly and already knows each claim's section, so it supplies one. Trust
+    that over the substring search — its SLA claim is a summary of a policy
+    table rather than a verbatim sentence, so it would never match a hit.
     """
     evidence = []
     for c in claims:
         if c.get("source") == "user":
             continue
-        section = "-"
+        section = c.get("section") or "-"
         for h in hits:
+            if section != "-":
+                break
             if h.source == c["source"] and c["quote"].strip() and c["quote"] in h.text:
                 section = h.section
                 break

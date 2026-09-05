@@ -79,9 +79,25 @@ class Finding:
 
 
 @dataclass
+class SLA:
+    """A remediation timeline, kept with the verbatim line it was read from.
+
+    Evidence quotes must be verbatim from the corpus — a summary like
+    "High: remediated within 30 days" reads fine but is not a citation, and the
+    profile validator rejects it. Keep the source line so the claim can quote it.
+    """
+    severity: str
+    days: Optional[int]  # None = "best effort"
+    source: str
+    section: str
+    row: str
+
+
+@dataclass
 class Assessment:
     findings: list = field(default_factory=list)
     slas: dict = field(default_factory=dict)          # severity -> days (None = best effort)
+    sla_rows: dict = field(default_factory=dict)      # severity -> SLA (with verbatim row)
     report_dates: dict = field(default_factory=dict)  # source -> date
     clean_opinions: list = field(default_factory=list)  # (source, section, sentence)
 
@@ -148,7 +164,12 @@ def extract(chunks: list) -> Assessment:
             sla = SLA_ROW.search(line)
             if sla and "remediation timeline" in line.lower():
                 severity = sla.group("severity").lower()
-                assessment.slas.setdefault(severity, _parse_timeline(sla.group("timeline")))
+                if severity not in assessment.slas:
+                    days = _parse_timeline(sla.group("timeline"))
+                    assessment.slas[severity] = days
+                    assessment.sla_rows[severity] = SLA(
+                        severity=sla.group("severity"), days=days,
+                        source=source, section=section, row=line.strip())
 
         for match in REPORT_DATE.finditer(chunk["text"]):
             parsed = _parse_date(match.group("date"))

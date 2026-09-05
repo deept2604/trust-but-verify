@@ -185,6 +185,17 @@ def test_findings_table():
           early is not None and "past the remediation window" not in early.description,
           early.description[:90] if early else "no conflict at all")
 
+    # Every claim quote must be verbatim in the corpus. A constructed summary
+    # ("High: remediated within 30 days") reads fine but is not a citation, and
+    # the profile validator rejects it as an ungrounded evidence quote.
+    if c:
+        corpus_text = "\n".join(ch["text"] for ch in chunks)
+        ungrounded = [cl["source"] for cl in c.claims if cl["quote"] not in corpus_text]
+        check("every claim quote is verbatim in the corpus", not ungrounded, f"{ungrounded}")
+        check("every claim carries a real section",
+              all(cl.get("section") and cl["section"] != "-" for cl in c.claims),
+              f"{[cl.get('section') for cl in c.claims]}")
+
     empty = findings.Assessment()
     check("no findings parsed -> no conflict",
           conflicts.findings_status(cards["66"], empty) is None)
