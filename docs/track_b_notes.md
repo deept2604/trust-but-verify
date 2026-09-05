@@ -92,3 +92,25 @@ Three things the stub had to solve that your version will hit too:
 - Offline auto-fill precision is roughly 3-in-4 on a manual spot check; Q37 and Q66
   quote adjacent material rather than answering. The `claude-opus-5` path should
   close most of that, and is exactly the thing I could not run.
+
+## Rehearsed demo path (verified working on the real corpus)
+
+```bash
+./.venv/bin/python main.py --reset --only 42 13 61
+```
+
+Three beats, in order — `--only` preserves the order you give:
+
+1. **Q42** cross-source conflict. SOC 2 claims "automated RDS backups with 35-day
+   retention and **cross-region replication**"; the BC/DR policy says the production
+   environment "runs in a **single cloud region** ... recovery approach is zonal".
+   The SOC 2 report asserts a control the company's own policy disclaims.
+2. **Q13** doc-vs-user conflict. Answer "No, we do not" — the HR policy says training
+   "is repeated annually". Fires on demand, which is what you want on stage.
+3. **Q61** cross-source conflict. SOC 2: "password complexity standards are
+   implemented ... No Exceptions Noted". Password policy: "Consistent with NIST SP
+   800-63B, passwords are changed only on evidence or suspicion of compromise" —
+   NIST 800-63B specifically discourages composition rules.
+
+Then `main.py --status` for the tally, and `state/trace_log.jsonl` for the trace.
+Don't demo Q66 (see known-rough above).
