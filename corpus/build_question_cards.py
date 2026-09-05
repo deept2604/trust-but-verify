@@ -108,14 +108,14 @@ CARDS: dict[int, tuple[str, list[str], list[str], list[str]]] = {
     15: ("bool", [], ["sensitive data access", "personal data", "engagement"], ["PII", "PI", "PHI"]),
     16: ("text", ["policy"], ["data retention schedule", "retention period", "secure disposal", "destruction", "sanitization"], []),
     17: ("bool", ["policy"], ["privacy policy", "privacy notice", "policy URL"], ["GDPR"]),
-    18: ("bool", ["policy", "contract"], ["privacy requirements", "contractors and service providers", "contractual agreements", "documented responsibilities"], ["DPA"]),
+    18: ("bool", ["policy", "contract"], ["privacy requirements", "contractors and service providers", "contractual agreements", "documented responsibilities", "confidential information", "proprietary information"], ["DPA"]),
     # -- Data Security ------------------------------------------------------
     19: ("bool", ["policy", "soc2"], ["data residency", "outside the United States", "offshore", "storage location", "cloud region"], []),
     20: ("bool", ["policy"], ["encryption at rest", "data-at-rest", "AES-256", "encrypted storage"], ["AES"]),
     21: ("text", ["policy"], ["encryption in transit", "data-in-transit", "TLS", "encryption protocols", "cipher"], ["TLS", "SSL"]),
     22: ("enum", ["policy", "soc2"], ["on site", "data center", "third party", "cloud provider", "hosting"], []),
     23: ("bool", ["policy"], ["data retention policy", "secure disposal", "destruction of information"], []),
-    24: ("bool", ["policy", "diagram"], ["data flow diagram", "how data flows", "architecture diagram"], []),
+    24: ("bool", ["policy", "diagram"], ["data flow diagram", "data flow", "how data flows", "architecture diagram", "network architecture", "network segmentation"], []),
     # -- Physical Security --------------------------------------------------
     25: ("bool", ["policy"], ["physical security", "premises", "office access", "remote-first", "clear desk"], []),
     26: ("bool", [], ["physical access", "client locations", "onsite", "engagement"], []),

@@ -1,7 +1,8 @@
 """Track A (Corpus), output 1 of 2: build state/chunks.jsonl.
 
-Reads every .docx / .xlsx under the source folders below and emits one JSON
-object per line, per the corpus contract in docs/profile_schema.md:
+Reads every evidence file under "Files By Regodit/" - .docx, .xlsx, .pdf and
+.png - and emits one JSON object per line, per the corpus contract in
+docs/profile_schema.md:
 
     {"source": "<filename>", "section": "<heading or paragraph ref>", "text": "..."}
 
@@ -18,6 +19,20 @@ Two things about these documents drive the design:
     checklists, asset inventories). python-docx exposes tables detached from the
     paragraph flow, so we walk the XML body in document order instead and keep
     each table attached to the section it appears under.
+
+Non-extractable files are covered too, so a question can cite them instead of
+silently missing them:
+
+  * network_architecture_diagrams.pdf has a real text layer and is extracted
+    normally.
+  * Solsphere W-9.pdf was produced by "Microsoft: Print To PDF" with every glyph
+    converted to vector outlines - 5,849 curve objects and zero text objects, so
+    no extractor can read it. Its content comes from ASSET_NOTES below.
+  * The two .png diagrams have no text at all, so they also come from ASSET_NOTES.
+
+ASSET_NOTES entries were written by looking at the rendered pages/images and are
+transcriptions, NOT verbatim document text. Every one of them is prefixed with a
+[Transcribed from ...] marker so the exporter never presents one as a quotation.
 """
 from __future__ import annotations
 
@@ -28,18 +43,25 @@ from pathlib import Path
 
 import openpyxl
 from docx import Document
+from pypdf import PdfReader
 from docx.document import Document as DocxDocument
 from docx.oxml.ns import qn
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIRS = [
-    REPO_ROOT / "Files By Regodit" / "2. Company policies",
-    REPO_ROOT / "Files By Regodit" / "3. Security Assessment Reports",
-    REPO_ROOT / "Files By Regodit" / "5. Infrastructure_internal info",
-]
+SOURCE_ROOT = REPO_ROOT / "Files By Regodit"
 OUT_PATH = REPO_ROOT / "state" / "chunks.jsonl"
+
+SUFFIXES = (".docx", ".xlsx", ".pdf", ".png")
+
+# "1. Sample_Vendor questionnaire" holds the questionnaire we are FILLING IN, not
+# evidence about the company. Chunking it would put all 66 question sentences
+# into the retrieval index, where they outrank the policies that actually answer
+# them - BM25 scores a question highest against a verbatim copy of itself. It is
+# excluded for that reason alone; flip this to True to index it anyway.
+INCLUDE_QUESTIONNAIRE = False
+QUESTIONNAIRE_DIR = "1. Sample_Vendor questionnaire"
 
 MAX_WORDS = 400
 MIN_WORDS = 200
@@ -183,6 +205,110 @@ def read_xlsx_blocks(path: Path) -> list[tuple[str, str]]:
 
 
 # --------------------------------------------------------------------------
+# pdf
+# --------------------------------------------------------------------------
+def read_pdf_blocks(path: Path) -> list[tuple[str, str]]:
+    """One block per page. Falls back to ASSET_NOTES if there is no text layer."""
+    reader = PdfReader(path)
+    blocks: list[tuple[str, str]] = []
+    for i, page in enumerate(reader.pages, start=1):
+        text = clean(page.extract_text() or "")
+        if text:
+            blocks.append((f"Page {i}", text))
+    if not blocks:
+        return asset_notes(path, reason="no extractable text layer")
+    return blocks
+
+
+# --------------------------------------------------------------------------
+# images and other non-extractable assets
+# --------------------------------------------------------------------------
+# Written by opening the rendered page / image and describing what is on it.
+# These are TRANSCRIPTIONS, not verbatim document text - hence the marker prefix
+# on every one, so a chunk from here can never be mistaken for a quotation.
+ASSET_NOTES: dict[str, list[tuple[str, str]]] = {
+    "Solsphere W-9.pdf": [
+        (
+            "Page 1 - Form W-9 entries",
+            "[Transcribed from the rendered PDF page; this file has no text layer, so this is "
+            "not verbatim extracted text.] IRS Form W-9 (Rev. March 2024), Request for Taxpayer "
+            "Identification Number and Certification. Line 1, name of entity: Solsphere AI Inc. "
+            "Line 2, business name / disregarded entity name: blank. Line 3a, federal tax "
+            "classification: the 'C corporation' box is checked. Line 4, exemption codes: blank. "
+            "Line 5, street address: blank. Line 6, city, state and ZIP code: Dover, Delaware 19901. "
+            "Line 7, account numbers: blank. Part I, Taxpayer Identification Number: both the social "
+            "security number and the employer identification number (EIN) boxes are EMPTY - no TIN "
+            "is supplied on this form. Part II, Certification: the signature and date fields are "
+            "BLANK, so the form as filed is unsigned. Document properties give the author as "
+            "priyanka choudhury and a creation date of 4 September 2026.",
+        ),
+        (
+            "Pages 2-6 - IRS instructions",
+            "[Transcribed summary, not verbatim text.] Pages 2 through 6 are the standard "
+            "unmodified IRS General Instructions for Form W-9 (purpose of form, backup withholding, "
+            "TIN guidance, FATCA reporting codes, privacy act notice). They are IRS boilerplate and "
+            "contain no information specific to Solsphere AI Inc or Regodit.",
+        ),
+    ],
+    "network-segmentation-diagram.png": [
+        (
+            "Figure - network segmentation and data flow",
+            "[Transcribed from the diagram image; this file contains no extractable text.] "
+            "Flow diagram titled network segmentation and data flow. Users / clients send traffic to "
+            "a CDN + WAF layer labelled 'TLS termination, DDoS filtering'. That layer feeds into a VPC "
+            "labelled 'Isolated network, multi-AZ'. Inside the VPC, a Public subnet holds a "
+            "'Load balancer (TLS termination)'. Below the public subnet a dashed boundary is annotated "
+            "'Security groups enforce isolation', separating it from two tiers: an Application tier "
+            "('App servers, API, IAM/SSO') and a Data tier ('Isolated; encrypted at rest'). The load "
+            "balancer connects down to the application tier, and the application tier connects across "
+            "to the data tier; there is no direct path from the public subnet to the data tier. "
+            "CAVEAT: the companion file network_architecture_diagrams.pdf states these are "
+            "illustrative reference templates, and that for an actual SOC 2 engagement the diagram "
+            "must match the real configuration. Do not cite this as evidence of the deployed "
+            "configuration without confirming it with the vendor.",
+        ),
+    ],
+    "admin-access-logging-diagram.png": [
+        (
+            "Figure - administrative access and logging",
+            "[Transcribed from the diagram image; this file contains no extractable text.] "
+            "Flow diagram titled administrative access and logging. An Admin / engineer reaches a "
+            "VPN gateway over a connection labelled 'MFA-verified login'. The VPN gateway is annotated "
+            "'Enforces MFA, IP allow-list'. It leads to a Bastion host annotated 'Audited, ephemeral "
+            "SSH access', which in turn leads to the Production environment ('App + data tiers (VPC)'). "
+            "The production environment feeds a Centralized logging box annotated 'SIEM, alerting, "
+            "retention'. All administrative access therefore passes through MFA at the VPN and an "
+            "audited bastion before reaching production. "
+            "CAVEAT: the companion file network_architecture_diagrams.pdf states these are "
+            "illustrative reference templates, and that for an actual SOC 2 engagement the diagram "
+            "must match the real configuration. Do not cite this as evidence of the deployed "
+            "configuration without confirming it with the vendor.",
+        ),
+    ],
+}
+
+
+def asset_notes(path: Path, reason: str) -> list[tuple[str, str]]:
+    """Curated content for a file nothing can parse, or a bare existence marker."""
+    notes = ASSET_NOTES.get(path.name)
+    if notes:
+        return list(notes)
+    print(f"[corpus] {path.name}: {reason} and no ASSET_NOTES entry - indexing existence only", file=sys.stderr)
+    return [
+        (
+            "File reference",
+            f"[No extractable content.] The file {path.name} exists in the evidence set "
+            f"({path.parent.name}) but {reason}. It can be cited by name as supporting "
+            f"material; its contents have not been read into the corpus.",
+        )
+    ]
+
+
+def read_image_blocks(path: Path) -> list[tuple[str, str]]:
+    return asset_notes(path, reason="images carry no extractable text")
+
+
+# --------------------------------------------------------------------------
 # packing blocks into 200-400 word chunks
 # --------------------------------------------------------------------------
 def pack(blocks: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -253,20 +379,39 @@ def main() -> int:
     records: list[dict] = []
     per_file: list[tuple[str, int, int]] = []
 
-    files: list[Path] = []
-    for directory in SOURCE_DIRS:
-        if not directory.exists():
-            print(f"[corpus] missing source dir, skipping: {directory}", file=sys.stderr)
-            continue
-        files += sorted(p for p in directory.iterdir() if p.suffix.lower() in (".docx", ".xlsx") and not p.name.startswith("~$"))
+    if not SOURCE_ROOT.exists():
+        print(f"[corpus] missing source root: {SOURCE_ROOT}", file=sys.stderr)
+        return 1
+
+    files = sorted(
+        p
+        for p in SOURCE_ROOT.rglob("*")
+        if p.is_file()
+        and p.suffix.lower() in SUFFIXES
+        and not p.name.startswith("~$")
+        and not p.name.startswith(".")
+        and (INCLUDE_QUESTIONNAIRE or QUESTIONNAIRE_DIR not in p.parts)
+    )
+
+    skipped = sorted(
+        p.name
+        for p in SOURCE_ROOT.rglob("*")
+        if p.is_file() and not p.name.startswith(".") and p not in files
+    )
 
     if not files:
         print("[corpus] no source documents found", file=sys.stderr)
         return 1
 
     for path in files:
+        reader = {
+            ".docx": read_docx_blocks,
+            ".xlsx": read_xlsx_blocks,
+            ".pdf": read_pdf_blocks,
+            ".png": read_image_blocks,
+        }[path.suffix.lower()]
         try:
-            blocks = read_docx_blocks(path) if path.suffix.lower() == ".docx" else read_xlsx_blocks(path)
+            blocks = reader(path)
         except Exception as e:  # noqa: BLE001 - one bad file must not sink the corpus
             print(f"[corpus] FAILED to read {path.name}: {e}", file=sys.stderr)
             continue
@@ -283,6 +428,8 @@ def main() -> int:
     print(f"Wrote {OUT_PATH.relative_to(REPO_ROOT)}  ({len(records)} chunks from {len(per_file)} files)")
     for name, n, w in per_file:
         print(f"  {n:>4} chunks  {w:>6} words  {name}")
+    if skipped:
+        print(f"  not indexed ({len(skipped)}): {', '.join(skipped)}")
     return 0
 
 

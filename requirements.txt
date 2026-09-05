@@ -1,3 +1,4 @@
 prismtrace-sdk
 openpyxl
 python-docx
+pypdf

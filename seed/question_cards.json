@@ -322,7 +322,9 @@
       "privacy requirements",
       "contractors and service providers",
       "contractual agreements",
-      "documented responsibilities"
+      "documented responsibilities",
+      "confidential information",
+      "proprietary information"
     ],
     "acronym_expansions": {
       "DPA": "data processing agreement"
@@ -428,8 +430,11 @@
     "question": "If providing a product or SaaS platform that will access, store, or process Client XYZ data, are you able to provide applicable data flow diagrams showing how Regodit's data will flow through the tool upon request?",
     "keywords": [
       "data flow diagram",
+      "data flow",
       "how data flows",
-      "architecture diagram"
+      "architecture diagram",
+      "network architecture",
+      "network segmentation"
     ],
     "acronym_expansions": {},
     "expected_doc_types": [
