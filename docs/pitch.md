@@ -93,6 +93,33 @@ rotate; the SOC 2 report reads as enforcing composition rules. Resolved to the p
 client workbook, all 66 rows filled, evidence column populated, tags in place. Not a
 dashboard. The actual deliverable a compliance team hands over.
 
+## 4b. If a judge asks their own question (~20s, keep it ready)
+
+```bash
+python3 agent/ask.py --offline "Do you have an employee offboarding process?"
+python3 agent/ask.py --offline                 # interactive, let them type
+```
+
+All seven of the brief's example questions resolve. Two are worth inviting:
+
+- **"Do you conduct vulnerability scans?"** answers *"The company does not
+  currently operate automated vulnerability scanning"* - a grounded **negative**,
+  quoted from Regodit's own policy.
+- **"Is MFA enabled?"** the VAPT report says *"Enhance security by implementing
+  multi-factor authentication"*. That is a recommendation, i.e. evidence MFA is
+  missing - so the analyst refuses to cite it as confirmation and looks further.
+  > "It won't quote a recommendation back at you as proof the control exists."
+
+And the triage list, which is the answer to "so what do I do with 10 unknowns?":
+
+```bash
+python3 agent/next_questions.py --top 5
+```
+
+> "Ranked by what the gap costs, not by question number. Two of these gate whole
+> sections, and this one already has a candidate answer waiting for a human to
+> confirm."
+
 ## 5. The close (~25s)
 
 > "Two things make this trustworthy rather than just fast.
@@ -116,7 +143,9 @@ dashboard. The actual deliverable a compliance team hands over.
 | "What if it hallucinates a quote?" | It can't ship one. Quotes are checked verbatim against the corpus; `agent/validate_profile.py` re-verifies all of them and fails the build if any quote isn't found. |
 | "Why are 11 still unknown?" | Because the documents genuinely don't answer them — engagement-specific questions like "will you need physical access to our sites". 8 of the 66 cards are marked upfront as unanswerable from documents. |
 | "Could it just answer those too?" | Yes, and that's exactly the failure mode we designed against. |
-| "Is the 3-conflict count real?" | Yes — all 3 are true positives, verified by hand. |
+| "Is the conflict count real?" | Yes — 5 found, all true positives, 0 false positives, verified by hand. |
+| "Do you score confidence?" | Yes, on every doc-derived answer, and it's in the export. Coarse (0.75/0.85/0.95) because the offline backend scores discretely — we'd rather be honest than falsely precise. |
+| "Can several people fill this in?" | `--as "Jane Doe, IT Manager"` attributes every answer that person gives, so you can see who said what. |
 | "What's not done?" | Q52 has no question text in the client's own workbook. The diagrams are labelled by the client as illustrative templates, so we cite them as existing but not as proof of the deployed configuration. |
 
 ## Pre-flight checklist
@@ -125,7 +154,11 @@ dashboard. The actual deliverable a compliance team hands over.
 git pull
 python3 agent/validate_profile.py          # must print PASS
 python3 demo/run_demo.py --pause           # rehearse the beats
+python3 agent/next_questions.py --top 5    # the triage list
 python3 agent/export_questionnaire.py      # regenerate the workbook, then open it
+
+# ask.py and main.py need the deps; validate/demo/next_questions are stdlib-only
+./venv/bin/python agent/ask.py --offline "Is MFA enabled?"
 ```
 
 If `validate_profile.py` reports a **BLOCKER**, do not demo that question — an unresolved
