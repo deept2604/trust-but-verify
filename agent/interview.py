@@ -29,6 +29,27 @@ def _tokens(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z]+", text.lower()) if w not in _STOP and len(w) > 2}
 
 
+def _claims_to_evidence(claims: list[dict], hits) -> list[dict]:
+    """Recover each claim's section from the retrieved hits it came from.
+
+    llm.py's claims only carry {source, quote} — no section — so without this
+    every conflict's evidence exports with section '-', losing the citation's
+    location. A claim's quote is a sentence lifted verbatim from one hit's
+    text; find that hit by substring match.
+    """
+    evidence = []
+    for c in claims:
+        if c.get("source") == "user":
+            continue
+        section = "-"
+        for h in hits:
+            if h.source == c["source"] and c["quote"].strip() and c["quote"] in h.text:
+                section = h.section
+                break
+        evidence.append({"source": c["source"], "section": section, "quote": c["quote"]})
+    return evidence
+
+
 def find_covered(profile: dict, card: dict) -> tuple[str, dict] | None:
     """Requirement 6: spot a near-duplicate of an already-answered question."""
     mine = _tokens(card["question"])
@@ -103,8 +124,7 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn) -> dict:
         for claim in conflict.claims:
             print(f"    · {claim['source']}: \"{claim['quote'][:200]}\"")
         store.set_fact(profile, card, None, store.CONFLICT,
-                       evidence=[{"source": c["source"], "section": "-", "quote": c["quote"]}
-                                 for c in conflict.claims],
+                       evidence=_claims_to_evidence(conflict.claims, hits),
                        conflict={"claims": conflict.claims, "resolution": None, "resolved_by": None})
         store.record_conflict(profile, conflict)
 
@@ -174,8 +194,7 @@ def run_question(tracer, backend, retriever, profile, card, ask_fn) -> dict:
         for claim in user_conflict.claims:
             print(f"    · {claim['source']}: \"{claim['quote'][:200]}\"")
         store.set_fact(profile, card, answer, store.CONFLICT,
-                       evidence=[{"source": c["source"], "section": "-", "quote": c["quote"]}
-                                 for c in user_conflict.claims if c["source"] != "user"],
+                       evidence=_claims_to_evidence(user_conflict.claims, hits),
                        conflict={"claims": user_conflict.claims, "resolution": None,
                                  "resolved_by": None},
                        asked=True)

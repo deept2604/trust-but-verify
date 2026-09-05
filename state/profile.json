@@ -1,157 +1,5 @@
 {
   "facts": {
-    "42": {
-      "topic": "Business Continuity & Disaster Recovery",
-      "question": "Please provide a copy of your BC/DR policy for review.",
-      "value": "The BC/DR policy is correct: single region, zonal recovery, no cross-region replication.",
-      "status": "confirmed_by_user",
-      "evidence": [
-        {
-          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
-          "section": "-",
-          "quote": "Controls include AWS CloudWatch monitoring, EKS auto-scaling, automated RDS backups with 35-day retention and cross-region replication, BCP/DR plan targeting RTO/RPO of less than 24 hours, and a committed production uptime of no less than 99.5%."
-        },
-        {
-          "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
-          "section": "-",
-          "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
-        }
-      ],
-      "conflict": {
-        "claims": [
-          {
-            "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
-            "quote": "Controls include AWS CloudWatch monitoring, EKS auto-scaling, automated RDS backups with 35-day retention and cross-region replication, BCP/DR plan targeting RTO/RPO of less than 24 hours, and a committed production uptime of no less than 99.5%.",
-            "value": "{\"geo_redundancy\": \"multi_region\"}"
-          },
-          {
-            "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
-            "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above.",
-            "value": "{\"geo_redundancy\": \"single_region\"}"
-          }
-        ],
-        "resolution": "User resolved conflict: Regodit AI_SOC2_Type_II_Report_Test.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'. -> The BC/DR policy is correct: single region, zonal recovery, no cross-region replication.",
-        "resolved_by": "user"
-      },
-      "history": [
-        {
-          "value": null,
-          "status": "conflict",
-          "evidence": [
-            {
-              "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
-              "section": "-",
-              "quote": "Controls include AWS CloudWatch monitoring, EKS auto-scaling, automated RDS backups with 35-day retention and cross-region replication, BCP/DR plan targeting RTO/RPO of less than 24 hours, and a committed production uptime of no less than 99.5%."
-            },
-            {
-              "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
-              "section": "-",
-              "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
-            }
-          ],
-          "asked_at": null
-        }
-      ],
-      "asked_at": "2026-09-05T17:39:10+00:00"
-    },
-    "13": {
-      "topic": "Security Awareness & Training",
-      "question": "Does your organization provide role based security awareness training at least annually?",
-      "value": "No, we do not currently run annual training — the policy describes our target state, not what's actually happening yet.",
-      "status": "confirmed_by_user",
-      "evidence": [
-        {
-          "source": "Regodit_hr_policy_v1.0.docx",
-          "section": "-",
-          "quote": "The training is repeated annually to reinforce knowledge and to account for evolving security threats."
-        }
-      ],
-      "conflict": {
-        "claims": [
-          {
-            "source": "user",
-            "quote": "No, we do not.",
-            "value": "{\"axes\": {}, \"polarity\": \"negative\"}"
-          },
-          {
-            "source": "Regodit_hr_policy_v1.0.docx",
-            "quote": "The training is repeated annually to reinforce knowledge and to account for evolving security threats.",
-            "value": "{\"axes\": {}, \"cadence\": [\"annual\"], \"polarity\": \"affirmative\"}"
-          }
-        ],
-        "resolution": "User resolved doc-vs-user conflict: Your answer conflicts with Regodit_hr_policy_v1.0.docx — your answer reads as negative, but the document reads as affirmative. -> No, we do not currently run annual training — the policy describes our target state, not what's actually happening yet.",
-        "resolved_by": "user"
-      },
-      "history": [
-        {
-          "value": "No, we do not.",
-          "status": "conflict",
-          "evidence": [
-            {
-              "source": "Regodit_hr_policy_v1.0.docx",
-              "section": "-",
-              "quote": "The training is repeated annually to reinforce knowledge and to account for evolving security threats."
-            }
-          ],
-          "asked_at": "2026-09-05T17:39:10+00:00"
-        }
-      ],
-      "asked_at": "2026-09-05T17:39:10+00:00"
-    },
-    "61": {
-      "topic": "Asset Management",
-      "question": "Are the external authenticators in use, NIST compliant?",
-      "value": "Yes — the password policy explicitly cites NIST SP 800-63B, which is the more authoritative and specific source here.",
-      "status": "confirmed_by_user",
-      "evidence": [
-        {
-          "source": "Regodit_password_and_secrets_policy_v1.0.docx",
-          "section": "-",
-          "quote": "Consistent with NIST SP 800-63B, passwords are changed only on evidence or suspicion of compromise, on exposure of a shared credential, or where a specific system requires it."
-        },
-        {
-          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
-          "section": "-",
-          "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted"
-        }
-      ],
-      "conflict": {
-        "claims": [
-          {
-            "source": "Regodit_password_and_secrets_policy_v1.0.docx",
-            "quote": "Consistent with NIST SP 800-63B, passwords are changed only on evidence or suspicion of compromise, on exposure of a shared credential, or where a specific system requires it.",
-            "value": "{\"password_rotation\": \"no_rotation\"}"
-          },
-          {
-            "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
-            "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted",
-            "value": "{\"password_rotation\": \"complexity_enforced\"}"
-          }
-        ],
-        "resolution": "User resolved conflict: Regodit_password_and_secrets_policy_v1.0.docx and Regodit AI_SOC2_Type_II_Report_Test.docx disagree — password rotation: one source indicates 'no_rotation', the other 'complexity_enforced'. -> Yes — the password policy explicitly cites NIST SP 800-63B, which is the more authoritative and specific source here.",
-        "resolved_by": "user"
-      },
-      "history": [
-        {
-          "value": null,
-          "status": "conflict",
-          "evidence": [
-            {
-              "source": "Regodit_password_and_secrets_policy_v1.0.docx",
-              "section": "-",
-              "quote": "Consistent with NIST SP 800-63B, passwords are changed only on evidence or suspicion of compromise, on exposure of a shared credential, or where a specific system requires it."
-            },
-            {
-              "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
-              "section": "-",
-              "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted"
-            }
-          ],
-          "asked_at": null
-        }
-      ],
-      "asked_at": "2026-09-05T17:39:10+00:00"
-    },
     "1": {
       "topic": "Governance",
       "question": "Does your organization have a formal Information Security Program established?",
@@ -240,7 +88,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:11+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "7": {
       "topic": "Third-Party Risk Management",
@@ -266,7 +114,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:11+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "9": {
       "topic": "Third-Party Risk Management",
@@ -331,6 +179,56 @@
       "conflict": null,
       "history": [],
       "asked_at": null
+    },
+    "13": {
+      "topic": "Security Awareness & Training",
+      "question": "Does your organization provide role based security awareness training at least annually?",
+      "value": "No, we do not currently run annual training — the policy describes our target state, not what's actually happening yet.",
+      "status": "confirmed_by_user",
+      "evidence": [
+        {
+          "source": "Regodit_hr_policy_v1.0.docx",
+          "section": "5. Performance Evaluation and Security Compliance -> 7. Policy Communication and Exception Handling",
+          "quote": "The training is repeated annually to reinforce knowledge and to account for evolving security threats."
+        }
+      ],
+      "conflict": {
+        "claims": [
+          {
+            "source": "user",
+            "quote": "No, we do not.",
+            "value": "{\"axes\": {}, \"polarity\": \"negative\"}"
+          },
+          {
+            "source": "Regodit_hr_policy_v1.0.docx",
+            "quote": "The training is repeated annually to reinforce knowledge and to account for evolving security threats.",
+            "value": "{\"axes\": {}, \"cadence\": [\"annual\"], \"polarity\": \"affirmative\"}"
+          }
+        ],
+        "resolution": "User resolved doc-vs-user conflict: Your answer conflicts with Regodit_hr_policy_v1.0.docx — your answer reads as negative, but the document reads as affirmative. -> No, we do not currently run annual training — the policy describes our target state, not what's actually happening yet.",
+        "resolved_by": "user"
+      },
+      "history": [
+        {
+          "value": null,
+          "status": "unknown",
+          "evidence": [],
+          "asked_at": "2026-09-05T17:44:32+00:00"
+        },
+        {
+          "value": "No, we do not.",
+          "status": "conflict",
+          "evidence": [
+            {
+              "source": "Regodit_hr_policy_v1.0.docx",
+              "section": "5. Performance Evaluation and Security Compliance -> 7. Policy Communication and Exception Handling",
+              "quote": "The training is repeated annually to reinforce knowledge and to account for evolving security threats."
+            }
+          ],
+          "asked_at": "2026-09-05T17:44:43+00:00"
+        }
+      ],
+      "asked_at": "2026-09-05T17:44:43+00:00"
     },
     "14": {
       "topic": "Privacy",
@@ -548,7 +446,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:11+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "28": {
       "topic": "Physical Security",
@@ -574,7 +472,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:11+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "30": {
       "topic": "Web Application Security",
@@ -584,7 +482,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:11+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "31": {
       "topic": "Web Application Security",
@@ -594,7 +492,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:11+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "32": {
       "topic": "Web Application Security",
@@ -716,7 +614,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:11+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "40": {
       "topic": "Vulnerability Management",
@@ -737,17 +635,17 @@
     "41": {
       "topic": "Business Continuity & Disaster Recovery",
       "question": "What is the process for disaster recovery and backups?",
-      "value": null,
-      "status": "conflict",
+      "value": "Recovery targets are RTO 2-8 hours / RPO 15 min-1 hour (restore from S3 or redeploy), executed within a single cloud region using zonal (alternate availability zone) recovery, per the BC/DR policy - not cross-region.",
+      "status": "confirmed_by_user",
       "evidence": [
         {
           "source": "BCP_DR_Plan_Solsphere.docx",
-          "section": "-",
+          "section": "5. Risk & Impact Assessment (table) -> 6. Recovery Objectives (table)",
           "quote": "System / Function: Core Application; Recovery Time Objective (RTO): 2-8 hours; Recovery Point Objective (RPO): 15 mins – 1 Hour; Recovery Strategy: Restore from S3 backup or deploy to an alternate AWS region as necessary."
         },
         {
           "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
-          "section": "-",
+          "section": "6. Backup -> 7. Resilience and Recovery Approach",
           "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
         }
       ],
@@ -764,11 +662,117 @@
             "value": "{\"geo_redundancy\": \"single_region\"}"
           }
         ],
-        "resolution": null,
-        "resolved_by": null
+        "resolution": "User resolved conflict: BCP_DR_Plan_Solsphere.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'. -> Recovery targets are RTO 2-8 hours / RPO 15 min-1 hour (restore from S3 or redeploy), executed within a single cloud region using zonal (alternate availability zone) recovery, per the BC/DR policy - not cross-region.",
+        "resolved_by": "user"
       },
-      "history": [],
-      "asked_at": null
+      "history": [
+        {
+          "value": null,
+          "status": "conflict",
+          "evidence": [
+            {
+              "source": "BCP_DR_Plan_Solsphere.docx",
+              "section": "5. Risk & Impact Assessment (table) -> 6. Recovery Objectives (table)",
+              "quote": "System / Function: Core Application; Recovery Time Objective (RTO): 2-8 hours; Recovery Point Objective (RPO): 15 mins – 1 Hour; Recovery Strategy: Restore from S3 backup or deploy to an alternate AWS region as necessary."
+            },
+            {
+              "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+              "section": "6. Backup -> 7. Resilience and Recovery Approach",
+              "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
+            }
+          ],
+          "asked_at": null
+        },
+        {
+          "value": null,
+          "status": "conflict",
+          "evidence": [
+            {
+              "source": "BCP_DR_Plan_Solsphere.docx",
+              "section": "5. Risk & Impact Assessment (table) -> 6. Recovery Objectives (table)",
+              "quote": "System / Function: Core Application; Recovery Time Objective (RTO): 2-8 hours; Recovery Point Objective (RPO): 15 mins – 1 Hour; Recovery Strategy: Restore from S3 backup or deploy to an alternate AWS region as necessary."
+            },
+            {
+              "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+              "section": "6. Backup -> 7. Resilience and Recovery Approach",
+              "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
+            }
+          ],
+          "asked_at": null
+        }
+      ],
+      "asked_at": "2026-09-05T17:44:43+00:00"
+    },
+    "42": {
+      "topic": "Business Continuity & Disaster Recovery",
+      "question": "Please provide a copy of your BC/DR policy for review.",
+      "value": "The BC/DR policy is correct: single region, zonal recovery, no cross-region replication.",
+      "status": "confirmed_by_user",
+      "evidence": [
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.2 Objectives of the Examination -> 4.2.2 Availability",
+          "quote": "Controls include AWS CloudWatch monitoring, EKS auto-scaling, automated RDS backups with 35-day retention and cross-region replication, BCP/DR plan targeting RTO/RPO of less than 24 hours, and a committed production uptime of no less than 99.5%."
+        },
+        {
+          "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+          "section": "6. Backup -> 7. Resilience and Recovery Approach",
+          "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
+        }
+      ],
+      "conflict": {
+        "claims": [
+          {
+            "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+            "quote": "Controls include AWS CloudWatch monitoring, EKS auto-scaling, automated RDS backups with 35-day retention and cross-region replication, BCP/DR plan targeting RTO/RPO of less than 24 hours, and a committed production uptime of no less than 99.5%.",
+            "value": "{\"geo_redundancy\": \"multi_region\"}"
+          },
+          {
+            "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+            "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above.",
+            "value": "{\"geo_redundancy\": \"single_region\"}"
+          }
+        ],
+        "resolution": "User resolved conflict: Regodit AI_SOC2_Type_II_Report_Test.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'. -> The BC/DR policy is correct: single region, zonal recovery, no cross-region replication.",
+        "resolved_by": "user"
+      },
+      "history": [
+        {
+          "value": null,
+          "status": "conflict",
+          "evidence": [
+            {
+              "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+              "section": "4.2 Objectives of the Examination -> 4.2.2 Availability",
+              "quote": "Controls include AWS CloudWatch monitoring, EKS auto-scaling, automated RDS backups with 35-day retention and cross-region replication, BCP/DR plan targeting RTO/RPO of less than 24 hours, and a committed production uptime of no less than 99.5%."
+            },
+            {
+              "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+              "section": "6. Backup -> 7. Resilience and Recovery Approach",
+              "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
+            }
+          ],
+          "asked_at": null
+        },
+        {
+          "value": null,
+          "status": "conflict",
+          "evidence": [
+            {
+              "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+              "section": "4.2 Objectives of the Examination -> 4.2.2 Availability",
+              "quote": "Controls include AWS CloudWatch monitoring, EKS auto-scaling, automated RDS backups with 35-day retention and cross-region replication, BCP/DR plan targeting RTO/RPO of less than 24 hours, and a committed production uptime of no less than 99.5%."
+            },
+            {
+              "source": "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx",
+              "section": "6. Backup -> 7. Resilience and Recovery Approach",
+              "quote": "The production environment runs in a single cloud region, and the company’s recovery approach is zonal: it recovers into an alternative availability zone within that region using the managed services and backups described above."
+            }
+          ],
+          "asked_at": null
+        }
+      ],
+      "asked_at": "2026-09-05T17:44:43+00:00"
     },
     "43": {
       "topic": "Incident Response",
@@ -794,7 +798,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:12+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "45": {
       "topic": "Incident Response",
@@ -852,7 +856,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:12+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "49": {
       "topic": "Incident Response",
@@ -910,7 +914,7 @@
       "evidence": [],
       "conflict": null,
       "history": [],
-      "asked_at": "2026-09-05T17:40:12+00:00"
+      "asked_at": "2026-09-05T17:44:32+00:00"
     },
     "53": {
       "topic": "Network & Endpoint Security",
@@ -1040,6 +1044,77 @@
       "history": [],
       "asked_at": null
     },
+    "61": {
+      "topic": "Asset Management",
+      "question": "Are the external authenticators in use, NIST compliant?",
+      "value": "Yes — the password policy explicitly cites NIST SP 800-63B, which is the more authoritative and specific source here.",
+      "status": "confirmed_by_user",
+      "evidence": [
+        {
+          "source": "Regodit_password_and_secrets_policy_v1.0.docx",
+          "section": "3. Password Construction -> 7. Credential Storage and Transmission",
+          "quote": "Consistent with NIST SP 800-63B, passwords are changed only on evidence or suspicion of compromise, on exposure of a shared credential, or where a specific system requires it."
+        },
+        {
+          "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+          "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 7)",
+          "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted"
+        }
+      ],
+      "conflict": {
+        "claims": [
+          {
+            "source": "Regodit_password_and_secrets_policy_v1.0.docx",
+            "quote": "Consistent with NIST SP 800-63B, passwords are changed only on evidence or suspicion of compromise, on exposure of a shared credential, or where a specific system requires it.",
+            "value": "{\"password_rotation\": \"no_rotation\"}"
+          },
+          {
+            "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+            "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted",
+            "value": "{\"password_rotation\": \"complexity_enforced\"}"
+          }
+        ],
+        "resolution": "User resolved conflict: Regodit_password_and_secrets_policy_v1.0.docx and Regodit AI_SOC2_Type_II_Report_Test.docx disagree — password rotation: one source indicates 'no_rotation', the other 'complexity_enforced'. -> Yes — the password policy explicitly cites NIST SP 800-63B, which is the more authoritative and specific source here.",
+        "resolved_by": "user"
+      },
+      "history": [
+        {
+          "value": null,
+          "status": "conflict",
+          "evidence": [
+            {
+              "source": "Regodit_password_and_secrets_policy_v1.0.docx",
+              "section": "3. Password Construction -> 7. Credential Storage and Transmission",
+              "quote": "Consistent with NIST SP 800-63B, passwords are changed only on evidence or suspicion of compromise, on exposure of a shared credential, or where a specific system requires it."
+            },
+            {
+              "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+              "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 7)",
+              "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted"
+            }
+          ],
+          "asked_at": null
+        },
+        {
+          "value": null,
+          "status": "conflict",
+          "evidence": [
+            {
+              "source": "Regodit_password_and_secrets_policy_v1.0.docx",
+              "section": "3. Password Construction -> 7. Credential Storage and Transmission",
+              "quote": "Consistent with NIST SP 800-63B, passwords are changed only on evidence or suspicion of compromise, on exposure of a shared credential, or where a specific system requires it."
+            },
+            {
+              "source": "Regodit AI_SOC2_Type_II_Report_Test.docx",
+              "section": "4.4 Trust Services Criteria Security-Related Controls and Tests of Results (table) (part 7)",
+              "quote": "We inspected evidence that production access is role-based with least privilege, MFA is enforced, password complexity standards are implemented, and unique user IDs are assigned.; Test Result: No Exceptions Noted"
+            }
+          ],
+          "asked_at": null
+        }
+      ],
+      "asked_at": "2026-09-05T17:44:43+00:00"
+    },
     "62": {
       "topic": "Asset Management",
       "question": "Does your organization enforce the principle of least privilege?",
@@ -1130,20 +1205,20 @@
   },
   "conflicts": [
     {
-      "field": "42",
-      "description": "Regodit AI_SOC2_Type_II_Report_Test.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'.",
+      "field": "41",
+      "description": "BCP_DR_Plan_Solsphere.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'.",
       "sources": [
-        "Regodit AI_SOC2_Type_II_Report_Test.docx",
+        "BCP_DR_Plan_Solsphere.docx",
         "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx"
       ],
       "resolved": true
     },
     {
-      "field": "13",
-      "description": "Your answer conflicts with Regodit_hr_policy_v1.0.docx — your answer reads as negative, but the document reads as affirmative.",
+      "field": "42",
+      "description": "Regodit AI_SOC2_Type_II_Report_Test.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'.",
       "sources": [
-        "user",
-        "Regodit_hr_policy_v1.0.docx"
+        "Regodit AI_SOC2_Type_II_Report_Test.docx",
+        "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx"
       ],
       "resolved": true
     },
@@ -1157,13 +1232,13 @@
       "resolved": true
     },
     {
-      "field": "41",
-      "description": "BCP_DR_Plan_Solsphere.docx and Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx disagree — geo redundancy: one source indicates 'multi_region', the other 'single_region'.",
+      "field": "13",
+      "description": "Your answer conflicts with Regodit_hr_policy_v1.0.docx — your answer reads as negative, but the document reads as affirmative.",
       "sources": [
-        "BCP_DR_Plan_Solsphere.docx",
-        "Regodit_business_continuity_and_disaster_recovery_policy_v1.0.docx"
+        "user",
+        "Regodit_hr_policy_v1.0.docx"
       ],
-      "resolved": false
+      "resolved": true
     }
   ]
 }
