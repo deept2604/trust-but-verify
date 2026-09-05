@@ -11,7 +11,11 @@ PY=./venv/bin/python
 GOLD=".profile.gold.json"
 
 cp state/profile.json "$GOLD"
-restore() { cp "$GOLD" state/profile.json; rm -f "$GOLD"; echo; echo "[stage] full 66-question profile restored."; }
+restore() {
+  trap - EXIT INT TERM            # fire once, not once per signal
+  [ -f "$GOLD" ] && cp "$GOLD" state/profile.json && rm -f "$GOLD"
+  echo; echo "[stage] full 66-question profile restored."
+}
 trap restore EXIT INT TERM
 
 echo "[stage] snapshot taken. Running the rehearsed conflict path (Q66, Q42, Q13, Q61)."

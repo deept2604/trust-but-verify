@@ -64,5 +64,15 @@ def main() -> int:
     return 0
 
 
+def _run() -> int:
+    try:
+        return main()
+    except KeyboardInterrupt:
+        # Ctrl-C is how the demo is ended on purpose; a stack trace on the
+        # projector looks like a crash.
+        print("\n\n[stopped] Interview ended. Everything answered so far is saved.")
+        return 0
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_run())

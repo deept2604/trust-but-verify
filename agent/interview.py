@@ -102,7 +102,9 @@ def _ask_with_shape(ask_fn, card: dict, prompt: str) -> tuple[str, bool]:
         if ok:
             return answer, True
         print(f"    ↳ follow-up ({shape}): {follow_up}")
-        answer = ask_fn(follow_up)
+        # input() echoes whatever prompt it is given, and the line above has
+        # already shown the question - passing it again printed it twice.
+        answer = ask_fn("    > ")
         if shapes.is_disclaimer(answer):
             return answer, False
     return answer, shapes.validate(shape, answer)[0]
