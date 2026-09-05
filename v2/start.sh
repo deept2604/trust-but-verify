@@ -13,7 +13,7 @@ fi
 # for anything outside the claim vocabulary, which looks like an honest answer
 # and is not - so fail loudly here instead.
 "$PY" - <<'CHECK'
-import importlib, sys
+import importlib.util, sys
 missing = [m for m in ("rank_bm25", "fastapi", "uvicorn", "openpyxl", "docx")
            if not importlib.util.find_spec(m)]
 if missing:
@@ -27,6 +27,6 @@ echo
 echo "[2/3] answering all 66 questions…"
 "$PY" v2/run.py --no-export | tail -5
 echo
-echo "[3/3] serving on http://localhost:8000  (ctrl-c to stop)"
-command -v open >/dev/null && (sleep 2 && open http://localhost:8000) &
-exec "$PY" -m uvicorn v2.server:app --port 8000
+echo "[3/3] serving on http://localhost:${PORT:-8000}  (ctrl-c to stop)"
+command -v open >/dev/null && (sleep 2 && open "http://localhost:${PORT:-8000}") &
+exec "$PY" -m uvicorn v2.server:app --port ${PORT:-8000}

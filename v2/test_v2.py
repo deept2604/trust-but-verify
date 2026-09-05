@@ -89,14 +89,24 @@ def main() -> int:
     check("an out-of-scope question is unknown, never invented", a3.status == "unknown")
 
     print("\n[memory]")
-    store.set_answer("999", "Single AWS region only", "confirmed_by_user",
+    # Isolate: build() clears claims but not answers, so a row left by an
+    # earlier run made the history assertion below pass or fail depending on
+    # whether the database was fresh. A test whose result depends on run order
+    # is worse than no test.
+    TEST_QID = "__selftest__"
+    with store._lock:
+        store.db.execute("DELETE FROM answers WHERE question_id=?", (TEST_QID,))
+        store.db.execute("DELETE FROM answer_history WHERE question_id=?", (TEST_QID,))
+        store.db.commit()
+    store.set_answer(TEST_QID, "Single AWS region only", "confirmed_by_user",
                      answered_by="Tester", now="t1")
-    a4 = answer_question(store, "anything", question_id="999")
+    a4 = answer_question(store, "anything", question_id=TEST_QID)
     check("a human answer is recalled, not re-asked", a4.status == "confirmed_by_user")
     check("the recall is attributed", a4.answered_by == "Tester")
-    store.set_answer("999", "Corrected answer", "confirmed_by_user",
+    store.set_answer(TEST_QID, "Corrected answer", "confirmed_by_user",
                      answered_by="Tester", now="t2")
-    check("a correction keeps the prior version", len(store.history("999")) == 1)
+    check("a correction keeps the prior version", len(store.history(TEST_QID)) == 1,
+          f"{len(store.history(TEST_QID))} history rows")
 
     print("\n[the 66-question profile, if it has been generated]")
     prof = REPO_ROOT / "state" / "profile.v2.json"
