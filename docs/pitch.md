@@ -2,9 +2,14 @@
 
 **MONEY TALKS · Track 3 · Regodit (Trust & Risk) · submission 3:30 PM, 5 Sept 2026**
 
-> Numbers below are from the current full run. Re-check with
-> `python3 agent/validate_profile.py` and `python3 demo/run_demo.py` before going up.
-> Question numbers marked `[Qn]` are placeholders until the final four are locked.
+> Re-check with `python3 agent/validate_profile.py` and `python3 demo/run_demo.py`
+> before going up.
+>
+> **State check first.** `state/profile.json` currently holds the engine's 3-question
+> rehearsal (Q42 / Q13 / Q61 — `main.py --reset --only 42 13 61`), not the full pass.
+> The 52/11/3 figures below come from the full 66-question run. Whichever you show,
+> make the profile match the claim: run the full pass before quoting corpus-wide
+> numbers or regenerating the export, or the workbook regresses to 3 answered rows.
 
 ---
 
@@ -45,31 +50,44 @@ diagrams (transcribed, since two of them are images and one PDF has no text laye
 Current full run: **52 verified from docs · 11 unknown · 3 conflicts**, zero schema
 violations.
 
-## 4. The four demo moments — run in this order
+## 4. The demo moments — run in this order
 
-`python3 demo/run_demo.py [Q-verified] [Q-asked] [Q-conflict] [Q-corrected] --pause`
+```bash
+python3 demo/run_demo.py --pause          # the rehearsed three: 42, 13, 61
+python3 demo/run_demo.py 1 6 --pause      # moments 1 and 2, needs a full run first
+```
 
-### Moment 1 — Verified, with a citation `[Q1]`
+### Moment 1 — Verified, with a citation `[Q1, needs full run]`
 The happy path, shown once and fast. Answer, plus the exact sentence from
 `Regodit_information_security_policy_v1.0.docx` and the section it came from.
 > "It didn't summarise. That's the sentence, out of that file."
 
-### Moment 2 — It asks, instead of guessing `[Q6]`
+### Moment 2 — It asks, instead of guessing `[Q6, needs full run]`
 A question no document can answer — whether contractors will be used on *this specific
 engagement*. Nothing in a policy file can know that.
 > "It searched first, found nothing, and only then asked. And it asks once — the answer
 > is remembered for every future questionnaire."
 
-### Moment 3 — Two documents disagree `[Q41]`  ← **the moment that wins it**
-BCP/DR plan says recovery can use an alternate AWS region. The BC/DR policy says
-production is single-region, zonal recovery only. Both quotes on screen, side by side.
-> "A person filling this in picks one and moves on. We refuse. This answer is withheld
-> and escalated, because getting this wrong is a contractual claim about resilience."
+### Moment 3 — Two documents disagree — **Q42**  ← **the moment that wins it**
+The SOC 2 report claims "automated RDS backups with 35-day retention and **cross-region
+replication**". The company's own BC/DR policy says production "runs in a **single cloud
+region**", zonal recovery only. Both quotes on screen, side by side.
+> "The SOC 2 report asserts a control the company's own policy disclaims. A person
+> filling this in picks one and moves on. We refuse — this is withheld and escalated,
+> because getting it wrong is a contractual claim about resilience."
 
-### Moment 4 — A human corrects it, and it sticks `[Q20]`
-The user overrides an answer; the prior version stays attached as history.
-> "Correcting it doesn't overwrite the record — the old answer, the new answer, and who
-> changed it all stay in the audit trail."
+Then the human answers, and the resolution is recorded with both original quotes intact.
+
+### Moment 4 — The agent corrects the *human* — **Q13**
+The user answers "No, we do not". The HR policy says training "is repeated annually".
+The agent catches the contradiction and pushes back; the user accepts and the answer
+becomes "Yes — annual role-based training, I was wrong". The prior answer stays in history.
+> "This is the direction people don't expect. It doesn't just take dictation — it checks
+> the human against the documents too, and the whole exchange stays in the audit trail."
+
+### Bonus if there's time — **Q61**
+Password rotation: the secrets policy follows NIST SP 800-63B and deliberately does *not*
+rotate; the SOC 2 report reads as enforcing composition rules. Resolved to the policy.
 
 **Then show the artefact.** Open `output/Regodit_Questionnaire_Filled.xlsx` — the real
 client workbook, all 66 rows filled, evidence column populated, tags in place. Not a
@@ -106,7 +124,7 @@ dashboard. The actual deliverable a compliance team hands over.
 ```bash
 git pull
 python3 agent/validate_profile.py          # must print PASS
-python3 demo/run_demo.py --pause           # rehearse the four
+python3 demo/run_demo.py --pause           # rehearse the beats
 python3 agent/export_questionnaire.py      # regenerate the workbook, then open it
 ```
 

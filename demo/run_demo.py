@@ -31,9 +31,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PROFILE = REPO_ROOT / "state" / "profile.json"
 
-# Replace with the final four once the engine's run is locked. Each is chosen to
-# be a different shape, so the walkthrough shows all four behaviours.
-DEFAULT_IDS = ["1", "6", "41", "61"]
+# The engine's rehearsed path (docs/track_b_notes.md), in its order. These are the
+# ids actually present in state/profile.json after `main.py --reset --only 42 13 61`.
+# NOTE: that rehearsal profile holds only these three, so moments 1 and 2 from
+# docs/pitch.md - a clean verified-from-docs answer and a plain "no document says,
+# so it asks" - need a full run to be demoable. Pass ids explicitly for those.
+DEFAULT_IDS = ["42", "13", "61"]
 
 EXPORT_TAG = {
     "verified_from_docs": "VERIFIED FROM COMPANY DOCS",
@@ -95,7 +98,10 @@ def pretty_value(value) -> str:
         else:
             return text
     if isinstance(value, dict):
-        return ", ".join(f"{k}: {v}" for k, v in value.items())
+        # Drop empty members - the engine emits things like "axes": {} that are
+        # just noise on a projector.
+        parts = [f"{k}: {pretty_value(v)}" for k, v in value.items() if v not in (None, "", {}, [])]
+        return ", ".join(parts) or "—"
     if isinstance(value, (list, tuple)):
         return ", ".join(str(v) for v in value)
     return str(value)
