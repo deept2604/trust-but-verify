@@ -217,6 +217,27 @@ def answer_question(store: ClaimStore, question: str, question_id: str | None = 
     contested = [p for p in considered if p in contradictions]
     if contested:
         c = contradictions[contested[0]]
+
+        # If a person already settled THIS disagreement, recall it instead of
+        # re-litigating. Resolutions are keyed by predicate, not question id,
+        # so the decision carries across every question that touches the same
+        # contested property - and across ad-hoc questions, which have no id at
+        # all. Without this the UI asked the same resolved conflict again the
+        # moment you retyped the question, which is precisely the "never ask
+        # the same thing twice" promise breaking in front of the user.
+        settled = store.get_answer("conflict:" + c["predicate"])
+        if settled and settled["status"] == "confirmed_by_user":
+            steps.append({"kind": "memory", "text":
+                          f"Sources disagree on '{c['predicate']}', but a person already "
+                          f"settled this — reusing their answer."})
+            return Answer(status="confirmed_by_user", value=settled["value"],
+                          predicate=c["predicate"], claims=c["claims"],
+                          conflict_values=c["values"],
+                          answered_by=settled["answered_by"],
+                          rationale="A person resolved this disagreement earlier. Both "
+                                    "original quotes stay attached as the audit trail.",
+                          steps=steps)
+
         steps.append({"kind": "search", "text":
                       f"Checked {len(considered)} related propert(y/ies): "
                       + ", ".join(considered) + "."})
