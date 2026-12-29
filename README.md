@@ -45,10 +45,11 @@ The numbers below come from running the code in this repository on the sample do
 
 The five conflicts version 1 found:
 
-1. **Q41 and Q42, disaster recovery.** The recovery plan and the audit report point to multi-region backup and failover. The continuity policy says the company runs in a single region with no backups in a second one.
-2. **Q61, passwords.** The password policy and the audit report disagree on password rotation.
-3. **Q13.** A person's answer contradicted the HR policy.
-4. **Q66, penetration test findings.** The audit report gives a clean opinion, but the penetration test report lists 20 of 20 findings still open. The worst is rated High (CVSS 8.1), and the company's own policy says High findings are fixed within 30 days. No single sentence in the documents states that gap. It is computed from the findings table, the policy and the report date.
+1. **Q41, disaster recovery.** The recovery plan says to restore to another AWS region. The continuity policy says production runs in a single cloud region and recovers within it.
+2. **Q42, backups.** The audit report describes backups with cross-region replication. The same continuity policy describes a single region.
+3. **Q61, passwords.** The password policy and the audit report disagree on password rotation.
+4. **Q13.** A person's answer contradicted the HR policy.
+5. **Q66, penetration test findings.** The audit report gives a clean opinion, but the penetration test report lists 20 of 20 findings still open. The worst is rated High (CVSS 8.1), and the company's own policy says High findings are fixed within 30 days. No single sentence in the documents states that gap. It is computed from the findings table, the policy and the report date.
 
 ## How it works
 
@@ -140,7 +141,7 @@ python3 -m venv venv
 ./venv/bin/python v2/test_v2.py
 ```
 
-1. `tests/test_engine.py` (52 checks): quote verification, answer shapes, the profile format, and conflict detection on the sample documents, including cases that must not raise a conflict.
+1. `tests/test_engine.py` (51 checks): quote verification, answer shapes, the profile format, and conflict detection on the sample documents, including cases that must not raise a conflict.
 2. `v2/test_v2.py` (22 checks): every stored quote is word for word in the documents, negations are not turned into their opposite, plans are not treated as facts, contested questions are withheld, an out-of-scope question comes back as unknown, and a corrected answer keeps its earlier version.
 
 Both pass on the sample set. `agent/validate_profile.py` checks the saved profile against the format in `docs/profile_schema.md` before an export.
