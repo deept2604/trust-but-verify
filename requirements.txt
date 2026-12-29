@@ -4,3 +4,5 @@ python-docx
 openpyxl
 pypdf
 anthropic
+fastapi
+uvicorn
