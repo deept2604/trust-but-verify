@@ -175,3 +175,7 @@ The files in `Files By Regodit/` are sample documents the track sponsor gave to 
 ## How it was built
 
 I built this solo in one day, directing AI coding assistants and splitting the work across three of them: one on the documents and question cards, one on the engine, and one on the export. `docs/team.md` and `docs/profile_schema.md` record that split and the fixed file format the three parts agreed on.
+
+## License
+
+The code is released under the MIT License (see `LICENSE`). The license covers the code only. The sample documents in `Files By Regodit/`, and the files built from them in `state/`, `seed/` and `output/`, belong to the track sponsor.
